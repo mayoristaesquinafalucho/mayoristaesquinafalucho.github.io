@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://esquinafalucho.com.ar/sitemap.xml
