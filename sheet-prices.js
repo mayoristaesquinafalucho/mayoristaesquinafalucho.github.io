@@ -82,9 +82,11 @@
     const combos = [];
     rows.slice(1).forEach((r, i) => {
       const g = k => (ci[k] >= 0 ? (r[ci[k]] || '').trim() : '');
+      const pares = [];
+      head.forEach((h, k) => { const m = h.match(/^producto\s*(\d+)/); if (!m) return; const prod = (r[k] || '').trim(); if (!prod) return; const qi = head.indexOf('cant ' + m[1]); const q = qi >= 0 ? (r[qi] || '').trim() : ''; pares.push((q ? q + ' ' : '') + prod); });
       const name = g('nombre'), price = num(g('precio')) || num(g('mano')) || num(g('calc'));
       if (!name || !price || no(g('activo'))) return;
-      combos.push({ id: 'cmb-' + slug(name), slug: 'combo-' + slug(name), name, price, regularPrice: null, cat: 'Combos', categories: ['Combos'], brand: 'Falucho', sku: 'COMBO', description: '', img: imgUrl(g('foto')) || 'assets/banner-combos.png', packLabel: 'COMBO', comboItems: g('incluye').split(/\s*[;\n]\s*/).filter(Boolean), instagram: g('ig'), fromSheet: true, order: i });
+      combos.push({ id: 'cmb-' + slug(name), slug: 'combo-' + slug(name), name, price, regularPrice: null, cat: 'Combos', categories: ['Combos'], brand: 'Falucho', sku: 'COMBO', description: '', img: imgUrl(g('foto')) || 'assets/banner-combos.png', packLabel: 'COMBO', comboItems: (pares.length ? pares : g('incluye').split(/\s*[;\n]\s*/).filter(x => x && x !== '#REF!')), instagram: g('ig'), fromSheet: true, order: i });
     });
     if (!combos.length) return;
     window.PRODUCTS = (window.PRODUCTS || []).filter(p => p.cat !== 'Combos').concat(combos);
