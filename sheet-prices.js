@@ -93,16 +93,55 @@
     window.__sheetCombos = true;
   };
 
-  const start = () => { const s = document.createElement('script'); s.src = APP; s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=12'; document.body.appendChild(t); }; document.body.appendChild(s); };
+  // Only listings explicitly released in Gestión override the live sheet.
+  const applyManaged = listings => {
+    if (!Array.isArray(listings) || !listings.length) return;
+    const entries = new Map((window.PRODUCTS || []).map(p => [String(p.id), p]));
+    for (const row of listings) {
+      if (!row || typeof row.id !== 'string') continue;
+      if (row.combo) {
+        const wanted = row.id.replace(/^cmb-/, '');
+        for (const [id, p] of entries) {
+          if (id !== row.id && p.cat === 'Combos' && slug(p.name) === wanted) entries.delete(id);
+        }
+      }
+      if (!row.active) { entries.delete(row.id); continue; }
+      const previous = entries.get(row.id) || {};
+      const p = {
+        ...previous, id:row.id, name:row.name, slug:previous.slug || slug(row.name), brand:row.brand,
+        cat:row.category, categories:[row.category], price:row.unit, regularPrice:null,
+        boxPrice:row.box, boxQuantity:row.quantity, boxUnitPrice:row.box && row.quantity ? row.box / row.quantity : null,
+        boxOnly:!row.unit && Boolean(row.box), img:row.image || previous.img || 'assets/banner-combos.png',
+        featuredOffer:row.offer, bestSeller:row.best, seccion:row.section, incluye:row.combo ? [] : row.includes,
+      };
+      delete p.offerUntil;
+      delete p.offerOnly;
+      if(row.combo)Object.assign(p,{comboItems:row.includes,instagram:row.instagram,fromSheet:true,packLabel:'COMBO'});
+      entries.set(row.id,p);
+    }
+    window.PRODUCTS = [...entries.values()];
+  };
+
+  const start = () => {
+    const s = document.createElement('script'); s.src = APP;
+    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=12'; document.body.appendChild(t); };
+    document.body.appendChild(s);
+  };
   let done = false;
-  const go = () => { if (!done) { done = true; start(); } };
-  setTimeout(go, 6000); // si la planilla tarda, muestra los precios guardados
-  const get = url => fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.text() : Promise.reject(r.status))).then(parseCSV);
-  Promise.allSettled([get(SHEET_CSV), COMBOS_CSV ? get(COMBOS_CSV) : Promise.resolve(null)])
-    .then(([p, c]) => {
-      if (done) return;
-      if (p.status === 'fulfilled') apply(p.value); else console.warn('No se pudo leer la planilla de precios', p.reason);
-      if (c.status === 'fulfilled') applyCombos(c.value); else console.warn('No se pudo leer la pestaña Combos', c.reason);
-    })
-    .finally(go);
+  let managed = [];
+  const go = () => {
+    if (done) return;
+    done = true;
+    applyManaged(managed);
+    start();
+  };
+  const safe = promise => promise.catch(error => console.warn('No se pudo cargar una fuente del catálogo', error));
+  const get = url => fetch(url, { cache:'no-store' }).then(r => (r.ok ? r.text() : Promise.reject(r.status))).then(parseCSV);
+  const sheetProducts = safe(get(SHEET_CSV).then(rows => { if(!done && rows.length)apply(rows); }));
+  const sheetCombos = COMBOS_CSV ? safe(get(COMBOS_CSV)) : Promise.resolve(null);
+  const sheets = Promise.all([sheetProducts,sheetCombos]).then(([,rows])=>{ if(!done && rows)applyCombos(rows); });
+  const overrides = safe(fetch('https://pedidos-falucho-receptor.solwheeler3.chatgpt.site/api/catalog', { cache:'no-store' })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(result => { managed = result.listings; }));
+  setTimeout(go,6000);
+  Promise.allSettled([sheets,overrides]).then(go);
 })();
