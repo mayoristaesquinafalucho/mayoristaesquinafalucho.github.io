@@ -23,6 +23,7 @@
   .chooserOpt b{display:block;font-size:24px;color:#fff}
   .chooserOpt span{display:block;font-size:14px;color:#ffffffe0}
   .chooserOpt i{margin-left:auto;font-style:normal;font-size:26px;color:#fff}
+  .chooserCanal{display:block;margin:10px auto 0;color:#cfe0ff;font-size:14px;font-weight:600;text-decoration:underline;text-align:center}
   .chooserAll{margin-top:18px;background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:8px}
   body.chooserOpen{overflow:hidden}
   .chooserOpt.fiesta{background:#fff;color:var(--red,#ed1c24);border-color:#fff}
@@ -69,6 +70,7 @@
       <div class="chooserOpts">${OPTIONS.map(o => `<button class="chooserOpt${o.fiesta ? ' fiesta' : ''}" type="button" data-choose="${o.view}"><div><b>${o.label}${o.fiesta ? '<em>Temporada</em>' : ''}</b><span>${o.hint}</span></div><i aria-hidden="true">→</i></button>`).join('')}</div>
       <button class="chooserQuote" type="button" data-quote="start"><div><b>📋 Pedir cotización mayorista</b><span>Para tu fiesta, evento, kiosco o comercio</span></div></button>
       <button class="chooserAll" type="button" data-choose="todo">Ver todo el catálogo</button>
+      <a class="chooserCanal" href="https://whatsapp.com/channel/0029VbBM2ozAjPXVIJ4BSW3a" target="_blank" rel="noopener">📣 Seguí nuestro canal de ofertas en WhatsApp</a>
     </div>
     <div class="quoteStep" data-step="1">
       <h2>¿Para qué es la cotización?</h2>
