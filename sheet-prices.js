@@ -124,7 +124,7 @@
 
   const start = () => {
     const s = document.createElement('script'); s.src = APP;
-    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=12'; document.body.appendChild(t); };
+    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=14'; document.body.appendChild(t); };
     document.body.appendChild(s);
   };
   let done = false;

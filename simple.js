@@ -20,12 +20,13 @@
     if (!p.boxOnly && p.price) out.push({ k: `${p.id}:unit`, label: 'Unidad', price: p.price, old: p.regularPrice && p.regularPrice > p.price ? p.regularPrice : 0 });
     if (p.boxPrice) {
       const each = p.boxUnitPrice || (p.boxQuantity ? Math.round(p.boxPrice / p.boxQuantity) : 0);
-      out.push({ k: `${p.id}:box`, label: boxLabel(p), price: p.boxPrice, each: each && p.price && each < p.price ? each : 0, box: true });
+      const ok = each && p.price && each < p.price;
+      out.push({ k: `${p.id}:box`, label: boxLabel(p), price: p.boxPrice, each: ok ? each : 0, save: ok ? Math.round((1 - each / p.price) * 100) : 0, box: true });
     }
     return out;
   };
   const lineHtml = (p, l, many) => `<div class="miniLine${l.box ? ' isBox' : ''}" data-line="${l.k}">
-      <div class="miniPrice">${many || l.box ? `<small class="miniLabel">${esc(l.label)}</small>` : ''}${l.old ? `<s>${fmt(l.old)}</s>` : ''}<strong>${fmt(l.price)}</strong>${l.each ? `<small class="miniEach">${fmt(l.each)} c/u</small>` : ''}</div>
+      <div class="miniPrice">${many || l.box ? `<small class="miniLabel">${esc(l.label)}</small>` : ''}${l.old ? `<s>${fmt(l.old)}</s>` : ''}<strong>${fmt(l.price)}</strong>${l.each ? `<small class="miniEach">${fmt(l.each)} c/u</small>` : ''}${l.save >= 1 ? `<small class="miniSave">Ahorrás ${l.save}%</small>` : ''}</div>
       <span class="miniCtl">${qtyHtml(l.k, p.name + ' ' + l.label)}</span></div>`;
 
   // Si los combos vienen de la planilla, saca los que estaban escritos en el código.
@@ -244,6 +245,9 @@
   .miniItems{margin:0 10px 6px;font-size:12px;color:#4b5563}
   .miniItems summary{cursor:pointer;color:var(--blue);font-weight:600}
   .miniItems ul{margin:6px 0 0;padding-left:16px}
+  .miniSave{display:inline-block;margin-top:3px;background:#e6f4ea;color:#137333;font-weight:700;font-size:11px;line-height:1.3;padding:2px 7px;border-radius:6px}
+  .cartShip{display:block!important;flex:1 1 100%;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#eef3fb;color:#061d49;font-size:13px!important;line-height:1.4!important;font-weight:400}
+  .cartShip b{display:block;font-size:14px!important;margin-bottom:2px}
   .miniIg{display:inline-block;margin:0 10px 6px;font-size:12px;font-weight:600;color:var(--blue)}
   .miniVideo{display:block;margin:0 10px 8px;padding:7px 12px;border:0;border-radius:999px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff;font:700 12.5px 'DM Sans',sans-serif;cursor:pointer}
   .miniReel{display:block;position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;container-type:inline-size;background:#000;border-radius:14px 14px 0 0}
@@ -261,6 +265,22 @@
   setHdr(); window.addEventListener('resize', setHdr);
   const sInput = document.getElementById('search'); if (sInput) sInput.placeholder = 'Buscar: fernet, aceite, yerba…';
 
+  if (typeof renderCart === 'function') {
+    const baseCart = renderCart;
+    renderCart = function () {
+      const r = baseCart.apply(this, arguments);
+      try {
+        const box = cartTotal && cartTotal.parentElement;
+        if (box && !document.querySelector('.cartShip')) {
+          const d = document.createElement('div'); d.className = 'cartShip';
+          d.innerHTML = '<b>🚚 Envío a coordinar</b>Te pasamos el costo según tu zona por WhatsApp antes de confirmar. También podés retirar en Av. Alvear 4510, Ciudadela.';
+          box.parentElement.insertBefore(d, box);
+        }
+      } catch (e) {}
+      return r;
+    };
+    renderCart();
+  }
   renderCatalog();
   document.documentElement.classList.remove('cargando');
 })();
