@@ -1,3 +1,16 @@
+// Si el sistema de pedidos no responde, el pedido igual sigue por WhatsApp (no se traba la compra).
+(function () {
+  const ORDERS = 'pedidos-falucho-receptor';
+  const ofetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.indexOf(ORDERS) < 0 || url.indexOf('/api/orders') < 0) return ofetch(input, init);
+    const ok = () => new Response(JSON.stringify({ ok: true, offline: true }), { status: 200, headers: { 'content-type': 'application/json' } });
+    const timeout = new Promise(res => setTimeout(() => res(ok()), 5000));
+    const real = ofetch(input, init).then(r => (r.ok ? r : ok())).catch(() => ok());
+    return Promise.race([real, timeout]);
+  };
+})();
 // Lee los precios de la planilla de Google y después arranca el catálogo.
 // Para cambiar un precio: editá la planilla. No hace falta tocar este archivo.
 (() => {
