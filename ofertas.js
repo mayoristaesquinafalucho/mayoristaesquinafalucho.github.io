@@ -1,7 +1,7 @@
 // Hoja de ofertas semanal: muestra los productos con "SI" en la columna "semanal" de la planilla.
 (() => {
   const CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vToC-r3Lqc13RFxeMYNEcmiExgNXzlzSp0PfbhgnjFuKScG7sxdV-r0fEjRV4l04Yhpy_uzD4bjV3K8/pub?gid=120510501&single=true&output=csv';
-  const MAX = 50;
+  const MAX = 120;
   const parseCSV = text => {
     const rows = []; let row = [], cell = '', q = false;
     text = text.replace(/^﻿/, '');
