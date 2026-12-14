@@ -244,6 +244,9 @@ function changeQuantity(key, quantity, field) {
     field.querySelector(count ? '.cardQty button:last-child' : '.quickAdd').focus({preventScroll:true});
   }
   if (count > previous) {
+    floatingOrder.classList.remove('bump'); void floatingOrder.offsetWidth; floatingOrder.classList.add('bump');
+    clearTimeout(floatingOrder._added); floatingOrder.querySelector('b').textContent = '✓ Agregado';
+    floatingOrder._added = setTimeout(() => { floatingOrder.querySelector('b').textContent = 'Ver pedido →'; }, 1500);
     const {product, price} = basketData(key);
     trackMeta('AddToCart', {content_ids:[String(product.id)], content_name:product.name,
       content_type:'product', value:price * (count - previous), currency:'ARS', num_items:count - previous});
@@ -371,16 +374,16 @@ checkoutButton.onclick=async()=>{
   const entries=orderEntries(basket);
   if(submittingOrder||!entries.length)return;
   const name=document.querySelector("#buyerName").value.trim(),phone=document.querySelector("#buyerPhone").value.trim(),location=document.querySelector("#buyerLocation").value.trim(),type=document.querySelector("#buyerType").value,delivery=document.querySelector("#deliveryType").value,notes=document.querySelector("#buyerNotes").value.trim(),error=document.querySelector("#checkoutError"),validPhone=phone.replace(/\D/g,"").length>=8;
-  if(!name||!validPhone||!location){error.textContent="Completá tu nombre, un WhatsApp válido y tu localidad para enviar el pedido.";error.hidden=false;document.querySelector('.buyerForm').open=true;(!name?document.querySelector("#buyerName"):!validPhone?document.querySelector("#buyerPhone"):document.querySelector("#buyerLocation")).focus();return}
+  if(!name||!validPhone){const missing=[!name&&'nombre',!phone?'whatsapp':!validPhone&&'whatsapp_invalido'].filter(Boolean).join(',');try{gtag('event','checkout_error',{campos:missing})}catch{}error.textContent=!name&&!phone?"Completá tu nombre y tu WhatsApp para enviar el pedido.":!name?"Falta tu nombre para enviar el pedido.":!phone?"Falta tu WhatsApp para enviar el pedido.":"Revisá tu WhatsApp: tiene que tener al menos 8 números.";error.hidden=false;(!name?document.querySelector("#buyerName"):document.querySelector("#buyerPhone")).focus();return}
   error.hidden=true;
-  const lines=entries.map(({quantity,product,format,price})=>"• "+quantity+" x "+product.name+" ("+productFormat(product,format)+") — "+money(price*quantity)),total=entries.reduce((sum,item)=>sum+item.price*item.quantity,0),customer="Nombre: "+name+"\nWhatsApp: "+phone+"\nLocalidad: "+location+"\nTipo de cliente: "+type+"\nEntrega: "+delivery+(notes?"\nObservaciones: "+notes:""),clientOrderId=localStorage.getItem("falucho-pending-order-id")||("web-"+Date.now()+"-"+Math.random().toString(36).slice(2,12)),intakeNotes=[notes,"WhatsApp: "+phone].filter(Boolean).join(" · ");
+  const lines=entries.map(({quantity,product,format,price})=>"• "+quantity+" x "+product.name+" ("+productFormat(product,format)+") — "+money(price*quantity)),total=entries.reduce((sum,item)=>sum+item.price*item.quantity,0),customer="Nombre: "+name+"\nWhatsApp: "+phone+(location?"\nLocalidad: "+location:"")+"\nTipo de cliente: "+type+"\nEntrega: "+delivery+(notes?"\nObservaciones: "+notes:""),clientOrderId=localStorage.getItem("falucho-pending-order-id")||("web-"+Date.now()+"-"+Math.random().toString(36).slice(2,12)),intakeNotes=[notes,"WhatsApp: "+phone].filter(Boolean).join(" · ");
   trackMeta('InitiateCheckout',{content_ids:entries.map(entry=>String(entry.product.id)),content_type:'product',value:total,currency:'ARS',num_items:entries.reduce((sum,entry)=>sum+entry.quantity,0)});
   localStorage.setItem("falucho-pending-order-id",clientOrderId);
   submittingOrder=true;
   checkoutButton.disabled=true;
   checkoutButton.textContent='Guardando pedido…';
   try{
-    const response=await fetch(orderEndpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({clientOrderId,customerName:name,phone,locality:location,buyerType:type,deliveryType:delivery,notes:intakeNotes,total,items:entries.map(({quantity,product,format,price})=>({productCode:String(product.id),productName:product.name,format,quantity,unitsPerBox:format==='box'?product.boxQuantity||null:format==='pair'?2:null,price,lineTotal:price*quantity})),website:""})});
+    const response=await fetch(orderEndpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({clientOrderId,customerName:name,phone,locality:location||'A confirmar por WhatsApp',buyerType:type,deliveryType:delivery,notes:intakeNotes,total,items:entries.map(({quantity,product,format,price})=>({productCode:String(product.id),productName:product.name,format,quantity,unitsPerBox:format==='box'?product.boxQuantity||null:format==='pair'?2:null,price,lineTotal:price*quantity})),website:""})});
     const result=await response.json().catch(()=>({}));
     if(!response.ok||!result.ok)throw new Error(result.error||"No se pudo registrar el pedido");
     const message="Hola, quiero hacer este pedido:\n\n"+lines.join("\n")+"\n\nTotal estimado: "+money(total)+"\n\n"+customer+"\n\nReferencia del pedido: "+clientOrderId+"\n\n¿Me confirman stock, precio final y envío?";

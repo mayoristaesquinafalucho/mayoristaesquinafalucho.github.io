@@ -39,3 +39,12 @@
 #catalogo .card .productTitleButton{padding:0;background:none;border:0;text-align:left}
 #catalogo .card .productImage img{mix-blend-mode:normal}
 #catalogo .card .productImage{border-bottom:1px solid #f0f2f6}
+/* Carrito: datos mínimos siempre a la vista y botón flotante más claro (dic 2026) */
+.buyerQuick{display:block!important;margin:0 0 10px;border:1px solid var(--line);background:#faf9f7}
+.buyerQuickTitle{margin:0;padding:12px 14px 8px;color:var(--blue);font-size:13px;font-weight:800}
+.buyerQuick .buyerFormGrid{grid-template-columns:1fr 1fr}
+.buyerQuick .buyerFormGrid input{font-size:16px}
+.floatingCart b{display:inline!important;white-space:nowrap}
+.floatingCart em{border-left:1px solid #ffffff55!important;padding-left:9px!important}
+.floatingCart.bump{animation:faluchoBump .45s ease}
+@keyframes faluchoBump{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
