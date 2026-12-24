@@ -1,5 +1,5 @@
 body.faluchoV2{--shop-ink:#102247;--shop-muted:#566984;--shop-edge:#e2e8f0;--shop-blue:#1e4393;--shop-gold:#ffcf66;background:#fafbfe;color:var(--shop-ink)}
-body.faluchoV2 .shopHeader{display:block;position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--shop-edge);padding:0;box-shadow:none}
+body.faluchoV2 .shopHeader{display:block;height:auto;position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--shop-edge);padding:0;box-shadow:none}
 .faluchoV2 .shopHeaderInner{width:min(1240px,calc(100% - 48px));margin:auto;display:grid;grid-template-columns:154px minmax(150px,1fr) auto;align-items:center;column-gap:18px;padding:11px 0 3px}
 .faluchoV2 .shopHeader .brand{display:flex;align-items:center;min-width:0;margin:0}
 .faluchoV2 .shopHeader .brand img{width:142px;height:48px;object-fit:contain}
@@ -12,7 +12,7 @@ body.faluchoV2 .shopHeader{display:block;position:sticky;top:0;z-index:30;backgr
 .faluchoV2 .shopHeader #shippingBtn{background:#edf2fb;color:var(--shop-ink)}
 .faluchoV2 .shopHeader #cartBtn{background:var(--shop-ink);color:#fff}
 .faluchoV2 .shopHeader #cartCount{background:var(--shop-gold);color:var(--shop-ink);padding:3px 7px;border-radius:100px;margin-left:4px}
-.faluchoV2 .shopHeader nav.catalogTabs{display:flex;position:static;grid-column:1/-1;margin:8px 0 4px;gap:5px;min-width:0;padding:0 0 3px;overflow:auto;scrollbar-width:none}
+.faluchoV2 .shopHeader nav.catalogTabs{display:flex;position:static;grid-column:1/-1;margin:8px 0 4px;gap:5px;min-width:0;padding:0 0 3px;overflow:auto;scrollbar-width:none;background:#fff}
 .faluchoV2 .shopHeader nav.catalogTabs button{color:var(--shop-muted);border:1px solid transparent;border-radius:999px;padding:7px 13px;background:none;white-space:nowrap;min-height:35px;font:inherit;font-size:14px;font-weight:700}
 .faluchoV2 .shopHeader nav.catalogTabs button.active{color:var(--shop-blue);background:#e6edfc}
 .faluchoV2 #inicio>.shopHero{width:min(1240px,calc(100% - 48px));max-width:none;margin:21px auto 12px;min-height:0;display:grid;grid-template-columns:1.04fr .96fr;aspect-ratio:auto;height:auto;border-radius:22px;overflow:hidden;background:#10264c;color:#fff}
@@ -71,7 +71,7 @@ body.faluchoV2 .shopHeader{display:block;position:sticky;top:0;z-index:30;backgr
  .faluchoV2 .shopHeader .brand img{width:103px;height:38px}
  .faluchoV2 .shopHeader #shippingBtn,.faluchoV2 .shopHeader #cartBtn{font-size:12px;min-height:36px;padding:7px 8px}
  .faluchoV2 .shopHeader .actions{gap:6px}
- .faluchoV2 .shopHeader nav.catalogTabs{margin:2px 0}
+ .faluchoV2 .shopHeader nav.catalogTabs{grid-row:3;margin:2px 0}
  .faluchoV2 .shopHeader nav.catalogTabs button{font-size:12px;min-height:32px;padding:5px 9px}
  .faluchoV2 #inicio>.shopHero,.faluchoV2 .shopQuick,.faluchoV2 #catalogo{width:calc(100% - 22px)}
  .faluchoV2 #inicio>.shopHero{margin-top:12px;border-radius:15px;grid-template-columns:1.35fr .65fr}
