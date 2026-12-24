@@ -74,6 +74,7 @@
       if (col('semanal') >= 0) p.semanal = yes(get('semanal'));
       if (col('seccion') >= 0) p.seccion = get('seccion');
       if (col('sin_stock') >= 0) p.outOfStock = yes(get('sin_stock'));
+      if (col('cajas_desde') >= 0) { p.tierQty = num(get('cajas_desde')); p.tierBox = num(get('precio_caja_desde')); }
       if (col('incluye') >= 0) { const inc = get('incluye'); p.incluye = inc ? inc.split(/\s*[;\n]\s*/).filter(Boolean) : []; }
       if (no(get('activo'))) hidden.add(p);
     }
@@ -132,7 +133,7 @@
         cat:row.category, categories:[row.category], price:row.unit, regularPrice:null,
         boxPrice:row.box, boxQuantity:row.quantity, boxUnitPrice:row.box && row.quantity ? row.box / row.quantity : null,
         boxOnly:!row.unit && Boolean(row.box), img:row.image || previous.img || 'assets/banner-combos.png',
-        featuredOffer:row.offer, semanal:row.offer===true, stock:row.stock, outOfStock:row.outOfStock===true||row.sinStock===true||row.available===false, bestSeller:row.best, seccion:row.section, incluye:row.combo ? [] : row.includes,
+        featuredOffer:row.offer, semanal:row.offer===true, stock:row.stock, tierQty:Number(row.tierQty)||null, tierBox:Number(row.tierBox)||null, outOfStock:row.outOfStock===true||row.sinStock===true||row.available===false, bestSeller:row.best, seccion:row.section, incluye:row.combo ? [] : row.includes,
       };
       delete p.offerUntil;
       delete p.offerOnly;
@@ -144,7 +145,7 @@
 
   const start = () => {
     const s = document.createElement('script'); s.src = APP;
-    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=20'; t.onload = () => { const x = document.createElement('script'); x.src = 'tienda-extras.js?v=1'; document.body.appendChild(x); }; document.body.appendChild(t); };
+    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=20'; t.onload = () => { const x = document.createElement('script'); x.src = 'tienda-extras.js?v=2'; document.body.appendChild(x); }; document.body.appendChild(t); };
     document.body.appendChild(s);
   };
   let done = false;

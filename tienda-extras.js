@@ -28,6 +28,41 @@
   window.faluchoSinStock = sinStock;
 
   const listAll = () => { try { return products; } catch (_) { return window.PRODUCTS || []; } };
+
+  // Precio por cantidad: desde N cajas, cada caja sale más barata (lo define la Gestión por producto).
+  const tierOf = p => {
+    const q = Number(p && p.tierQty), b = Number(p && p.tierBox);
+    return p && p.boxPrice && q >= 2 && b > 0 && b < p.boxPrice ? { q, b } : null;
+  };
+  window.faluchoTier = tierOf;
+  if (typeof basketData === 'function') {
+    const baseData = basketData;
+    basketData = function (key) {
+      const item = baseData(key);
+      if (!item || item.format !== 'box') return item;
+      const t = tierOf(item.product);
+      let n = 0; try { n = Number(basket[key] || 0); } catch (_) {}
+      return t && n >= t.q ? { ...item, price: t.b, tierApplied: true, normalPrice: item.price } : item;
+    };
+  }
+  const each = (p, box) => p.boxQuantity ? ` (${money(box / p.boxQuantity)} c/u)` : '';
+  if (typeof renderCart === 'function') {
+    const baseCart = renderCart;
+    renderCart = function () {
+      baseCart.apply(this, arguments);
+      const host = document.querySelector('#cartItems'); if (!host) return;
+      host.querySelector('.cartTiers')?.remove();
+      let b = {}; try { b = basket; } catch (_) {}
+      const notes = [];
+      for (const [key, n] of Object.entries(b)) {
+        if (!key.endsWith(':box')) continue;
+        const p = listAll().find(x => String(x.id) === key.split(':')[0]); const t = tierOf(p); if (!t) continue;
+        if (n >= t.q) notes.push(`<p class="ok">✅ <b>${p.name}</b>: precio por cantidad aplicado, ${money(t.b)} la caja${each(p, t.b)}. Ahorrás ${money((p.boxPrice - t.b) * n)}.</p>`);
+        else notes.push(`<p>💡 <b>${p.name}</b>: sumá ${t.q - n} caja${t.q - n > 1 ? 's' : ''} más y pagás ${money(t.b)} cada caja${each(p, t.b)}.</p>`);
+      }
+      if (notes.length) host.insertAdjacentHTML('afterbegin', `<div class="cartTiers">${notes.join('')}</div>`);
+    };
+  }
   const decorate = () => {
     const byId = new Map(listAll().map(p => [String(p.id), p]));
     document.querySelectorAll('article.card.mini[data-mini]').forEach(el => {
@@ -36,6 +71,8 @@
         const pm = perMeasure(p), name = el.querySelector('.miniName');
         if (pm && name) name.insertAdjacentHTML('afterend', `<small class="miniPerKg">${pm}</small>`);
       }
+      const t = tierOf(p), boxLine = el.querySelector('.miniLine.isBox .miniPrice');
+      if (t && boxLine && !boxLine.querySelector('.miniTier')) boxLine.insertAdjacentHTML('beforeend', `<small class="miniTier">Desde ${t.q} cajas: ${money(t.b)} la caja${each(p, t.b)}</small>`);
       if (sinStock(p)) {
         el.classList.add('sinStock');
         const img = el.querySelector('.miniImg');
@@ -56,4 +93,5 @@
     if (p && sinStock(p) && b.dataset.d !== '-1') { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
   decorate();
+  try { renderCart(); } catch (e) {}
 })();
