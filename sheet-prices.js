@@ -126,7 +126,7 @@
         cat:row.category, categories:[row.category], price:row.unit, regularPrice:null,
         boxPrice:row.box, boxQuantity:row.quantity, boxUnitPrice:row.box && row.quantity ? row.box / row.quantity : null,
         boxOnly:!row.unit && Boolean(row.box), img:row.image || previous.img || 'assets/banner-combos.png',
-        featuredOffer:row.offer, bestSeller:row.best, seccion:row.section, incluye:row.combo ? [] : row.includes,
+        featuredOffer:row.offer, semanal:row.offer===true, bestSeller:row.best, seccion:row.section, incluye:row.combo ? [] : row.includes,
       };
       delete p.offerUntil;
       delete p.offerOnly;
