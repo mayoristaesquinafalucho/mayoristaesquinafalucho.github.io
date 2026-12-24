@@ -47,25 +47,15 @@
       <div class="miniFoot">${ls.map(l => lineHtml(p, l)).join('')}</div>
     </article>`;
   };
-  const igCode = u => { const m = String(u || '').match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([A-Za-z0-9_-]+)/); return m ? m[1] : ''; };
-  const abrirVideo = code => {
-    const v = document.createElement('div'); v.className = 'igModal';
-    v.innerHTML = `<div class="igBox"><button class="igClose" type="button" aria-label="Cerrar">×</button><iframe src="https://www.instagram.com/p/${code}/embed/" allowfullscreen allow="autoplay; encrypted-media" title="Video de Instagram"></iframe><a href="https://www.instagram.com/p/${code}/" target="_blank" rel="noopener">Abrir en Instagram</a></div>`;
-    const cerrar = () => { v.remove(); document.removeEventListener('keydown', esc_); };
-    const esc_ = e => { if (e.key === 'Escape') cerrar(); };
-    v.addEventListener('click', e => { if (e.target === v || e.target.closest('.igClose')) cerrar(); });
-    document.addEventListener('keydown', esc_);
-    document.body.appendChild(v);
-  };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-ig]'); if (b) { e.preventDefault(); abrirVideo(b.dataset.ig); } });
+
   const comboCard = p => {
     const items = p.comboItems || [];
     const k = `${p.id}:unit`;
     return `<article class="card mini comboMini" data-mini="${esc(p.id)}">
-      ${igCode(p.instagram) ? `<div class="miniReel"><iframe src="https://www.instagram.com/p/${esc(igCode(p.instagram))}/embed/" scrolling="no" loading="lazy" allow="autoplay; encrypted-media; fullscreen" title="Video de ${esc(p.name)}"></iframe></div>` : `<button class="miniImg" type="button" data-product-detail="${esc(p.id)}" aria-label="Ver ${esc(p.name)}"><img loading="lazy" src="${esc(p.img)}" alt=""><em>Combo</em></button>`}
+      <button class="miniImg" type="button" data-product-detail="${esc(p.id)}" aria-label="Ver ${esc(p.name)}"><img loading="lazy" src="${esc(p.img)}" alt=""><em>Combo</em></button>
       <button class="miniName" type="button" data-product-detail="${esc(p.id)}">${esc(p.name)}</button>
       ${items.length ? `<details class="miniItems"><summary>Qué trae (${items.length})</summary><ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
-      ${p.instagram && !igCode(p.instagram) ? `<a class="miniIg" href="${esc(p.instagram)}" target="_blank" rel="noopener">Ver en Instagram</a>` : ''}
+      ${comboVideoLink(p)}
       <div class="miniFoot"><div class="miniLine" data-line="${k}"><div class="miniPrice"><strong>${fmt(p.price)}</strong></div><span class="miniCtl">${qtyHtml(k, p.name)}</span></div></div>
     </article>`;
   };
@@ -268,15 +258,7 @@
   .miniSave{display:inline-block;margin-top:3px;background:#e6f4ea;color:#137333;font-weight:700;font-size:11px;line-height:1.3;padding:2px 7px;border-radius:6px}
   .cartShip{display:block!important;flex:1 1 100%;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#eef3fb;color:#061d49;font-size:13px!important;line-height:1.4!important;font-weight:400}
   .cartShip b{display:block;font-size:14px!important;margin-bottom:2px}
-  .miniIg{display:inline-block;margin:0 10px 6px;font-size:12px;font-weight:600;color:var(--blue)}
-  .miniVideo{display:block;margin:0 10px 8px;padding:7px 12px;border:0;border-radius:999px;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff;font:700 12.5px 'DM Sans',sans-serif;cursor:pointer}
-  .miniReel{display:block;position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;container-type:inline-size;background:#000;border-radius:14px 14px 0 0}
-  .miniReel iframe{position:absolute;border:0;width:143cqw;height:calc(56px + 180cqw + 160px);left:-21.5cqw;top:calc(-56px - 26.5cqw)}
-  .igModal{position:fixed;inset:0;z-index:9999;background:rgba(6,29,73,.78);display:flex;align-items:center;justify-content:center;padding:16px}
-  .igBox{position:relative;width:min(420px,94vw);height:min(760px,88vh);background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-  .igBox iframe{flex:1;width:100%;border:0}
-  .igBox a{display:block;text-align:center;padding:10px;font:600 13px 'DM Sans',sans-serif;color:var(--blue)}
-  .igClose{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;border:0;border-radius:50%;background:#061d49;color:#fff;font-size:22px;cursor:pointer}
+  .miniVideo{display:inline-flex;align-self:flex-start;margin:0 10px 8px;padding:6px 10px;border:1px solid #d8e1f0;border-radius:8px;background:#f3f6fc;color:#102247;font:700 12px "DM Sans",sans-serif;text-decoration:underline;text-underline-offset:2px}
   #catalogo .catalogGrid:not(.rows) .comboMini{grid-column:span 1}
   @media(min-width:900px){.miniRail{grid-auto-columns:190px}}`;
   document.head.appendChild(css);
