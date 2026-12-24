@@ -423,7 +423,23 @@ checkoutButton.onclick=async()=>{
 };
 document.addEventListener('click',event=>{const brandButton=event.target.closest('[data-brand-shop]');if(brandButton){businessSelection=buyerMode='';query='';search.value='';activeView='Todos';activeSubcategory='all';activeDetail='all';activeBrand=brandButton.dataset.brandShop;visibleLimit=30;renderSubcategoryTabs();renderCatalog();document.querySelector('#catalogo').scrollIntoView({behavior:'smooth'})}if(event.target.closest('.sectionLink[data-view]'))document.querySelector('#catalogo').scrollIntoView({behavior:'smooth'})});
 const offerSignup=document.querySelector('#offerSignup');if(offerSignup)offerSignup.onsubmit=event=>{event.preventDefault();const name=document.querySelector('#offerName').value.trim(),phone=document.querySelector('#offerPhone').value.trim(),location=document.querySelector('#offerLocation').value.trim(),type=document.querySelector('#offerCustomerType').value;if(!name||!phone||!location)return;const message=`Hola, quiero recibir las ofertas de Esquina Falucho.\n\nNombre: ${name}\nWhatsApp: ${phone}\nLocalidad: ${location}\nTipo de cliente: ${type}`;trackMeta('Lead',{content_name:'Ofertas Falucho'});window.location.assign('https://wa.me/541164591826?text='+encodeURIComponent(message))};
+// Barra fija abajo del carrito con el total y el botón de enviar (dic 2026).
+// Si faltan nombre o WhatsApp, lleva a esos campos; si están, envía el pedido.
+const sendBar=document.createElement('div');
+sendBar.className='cartSendBar';
+sendBar.innerHTML='<div><small>Total estimado</small><strong></strong></div><button type="button" class="btn primary">Enviar pedido</button>';
+cartPanel.appendChild(sendBar);
+const sendBarButton=sendBar.querySelector('button');
+const syncSendBar=()=>{sendBar.querySelector('strong').textContent=document.querySelector('#cartTotal').textContent;sendBarButton.disabled=checkoutButton.disabled;sendBarButton.textContent=submittingOrder?checkoutButton.textContent:'Enviar pedido';sendBar.hidden=!orderEntries(basket).length};
+new MutationObserver(syncSendBar).observe(document.querySelector('#cartTotal'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(syncSendBar).observe(checkoutButton,{attributes:true,childList:true,characterData:true,subtree:true});
+sendBarButton.onclick=()=>{
+  const nameField=document.querySelector('#buyerName'),phoneField=document.querySelector('#buyerPhone');
+  const missing=!nameField.value.trim()?nameField:phoneField.value.replace(/\D/g,'').length<8?phoneField:null;
+  if(missing){markCheckoutStarted();document.querySelector('.buyerQuick').scrollIntoView({behavior:'smooth',block:'center'});missing.focus({preventScroll:true});return}
+  checkoutButton.click();
+};
 try{const savedBuyer=JSON.parse(localStorage.getItem('falucho-buyer')||'{}');document.querySelector('#buyerName').value=savedBuyer.name||'';document.querySelector('#buyerPhone').value=savedBuyer.phone||'';document.querySelector('#buyerLocation').value=savedBuyer.location||'';document.querySelector('#buyerType').value=savedBuyer.type||'Hogar';document.querySelector('#deliveryType').value=savedBuyer.delivery||'A coordinar';document.querySelector('#buyerNotes').value=savedBuyer.notes||''}catch{}
-renderHomeCombos();renderHomeHighlights();initHighlightRail();renderBrandShowcase();renderSubcategoryTabs();renderCatalog();renderCart();openCart(false);window.addEventListener('pageshow',event=>{if(event.persisted)renderCart()});
+renderHomeCombos();renderHomeHighlights();initHighlightRail();renderBrandShowcase();renderSubcategoryTabs();renderCatalog();renderCart();syncSendBar();openCart(false);window.addEventListener('pageshow',event=>{if(event.persisted)renderCart()});
 
 const customComboForm=document.querySelector('#customComboForm');if(customComboForm)customComboForm.onsubmit=event=>{event.preventDefault();const request=document.querySelector('#customComboRequest').value.trim(),name=document.querySelector('#customComboName').value.trim();if(!request)return;const message=`Hola, quiero cotizar un combo personalizado.\n\n${name?`Nombre: ${name}\n`:''}Productos y cantidades:\n${request}\n\n¿Me confirman el precio y la disponibilidad?`;window.location.assign('https://wa.me/541164591826?text='+encodeURIComponent(message))};

@@ -48,3 +48,25 @@
 .floatingCart em{border-left:1px solid #ffffff55!important;padding-left:9px!important}
 .floatingCart.bump{animation:faluchoBump .45s ease}
 @keyframes faluchoBump{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+/* Carrito en una sola pantalla con botón de enviar siempre a la vista (dic 2026) */
+.cart{overflow-y:auto;overscroll-behavior:contain}
+.cart .cartItems,.cart .cartFoot{flex:none!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+.cart .cartFoot{margin-top:0}
+.cart .cartHead{position:sticky;top:0;z-index:3;background:#fff}
+.cart #checkout{display:none}
+.cartSendBar{position:sticky;bottom:0;z-index:3;margin-top:auto;display:flex;align-items:center;gap:14px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px #0000001a}
+.cartSendBar[hidden]{display:none}
+.cartSendBar div{display:grid;line-height:1.15;white-space:nowrap}
+.cartSendBar small{color:#667085;font-size:11px}
+.cartSendBar strong{color:var(--blue);font-size:19px}
+.cartSendBar .btn{flex:1;min-height:50px;border:0;font-size:15px}
+.cartSendBar .btn:disabled{opacity:.65}
+@media(max-width:800px){
+  .cartRow{grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:10px 18px}
+  .cartRow img{width:46px;height:46px}
+  .cartRow p{font-size:13px;line-height:1.25}
+  .cartRow .cartFormat{margin:2px 0 1px}
+  .cartRow span{font-size:14px;font-weight:700}
+  .cartRow .qty{gap:6px}
+  .cartRow .qty button{width:34px;height:34px}
+}
