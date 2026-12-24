@@ -29,6 +29,47 @@
 
   const listAll = () => { try { return products; } catch (_) { return window.PRODUCTS || []; } };
 
+  // Vistas "Kioscos y almacenes" y "Gastronomía": solo lo que tiene sentido para cada uno, ordenado en filas.
+  const plainName = p => String(p.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (typeof kioskGroup === 'function' && typeof foodGroup === 'function') {
+    kioskGroup = p => {
+      if (p.cat === 'Bebidas') return typeof beverageAlcohol === 'function' && beverageAlcohol(p) === 'Sin alcohol' ? 'Bebidas sin alcohol' : 'Bebidas con alcohol';
+      if (p.cat === 'Alimentos') { const f = foodGroup(p); return ['Golosinas y alfajores', 'Galletitas y snacks'].includes(f) ? f : ''; }
+      return '';
+    };
+  }
+  if (typeof gastronomyGroup === 'function') {
+    const baseGastro = gastronomyGroup;
+    gastronomyGroup = p => {
+      if (p.cat === 'Limpieza') return /desodorante|toallita|higienico|shampoo|crema|perfume|panal|efficient|rexona|lalas|femenin|tocador|afeitar/.test(plainName(p)) ? '' : 'Limpieza y descartables';
+      return baseGastro(p);
+    };
+  }
+  const BUYER_ROWS = {
+    Kioscos: { fn: p => kioskGroup(p), order: ['Bebidas sin alcohol', 'Golosinas y alfajores', 'Galletitas y snacks', 'Bebidas con alcohol'] },
+    'Gastronomía': { fn: p => gastronomyGroup(p), order: ['Almacén e ingredientes', 'Salsas, aderezos y conservas', 'Lácteos y quesos', 'Panificados y tapas', 'Bebidas', 'Limpieza y descartables'] },
+  };
+  const escH = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  if (typeof renderCatalog === 'function') {
+    const baseRender = renderCatalog;
+    renderCatalog = function () {
+      baseRender.apply(this, arguments);
+      let cfg, list, grid;
+      try {
+        cfg = BUYER_ROWS[buyerMode];
+        if (!cfg || query || activeSubcategory !== 'all' || activeBrand !== 'all' || businessSelection || purchaseMode !== 'all') return;
+        list = filteredProducts(); grid = productGrid;
+      } catch (_) { return; }
+      const groups = new Map(cfg.order.map(g => [g, []]));
+      for (const p of list) { const g = cfg.fn(p); if (g) { if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); } }
+      const rows = [...groups].filter(([, items]) => items.length);
+      if (!rows.length) return;
+      grid.classList.add('rows');
+      grid.innerHTML = rows.map(([g, items]) => `<section class="miniRow"><div class="miniRowHead"><h2>${escH(g)}</h2><small class="miniRowCount">${items.length} productos</small></div><div class="miniRail">${items.map(p => card(p)).join('')}</div></section>`).join('');
+      try { loadMore.hidden = true; } catch (_) {}
+    };
+  }
+
   // Precio por cantidad: desde N cajas, cada caja sale más barata (lo define la Gestión por producto).
   const tierOf = p => {
     const q = Number(p && p.tierQty), b = Number(p && p.tierBox);
@@ -92,6 +133,7 @@
     const p = listAll().find(x => String(x.id) === id);
     if (p && sinStock(p) && b.dataset.d !== '-1') { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
+  try { renderCatalog(); } catch (e) {}
   decorate();
   try { renderCart(); } catch (e) {}
 })();

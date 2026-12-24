@@ -145,7 +145,7 @@
 
   const start = () => {
     const s = document.createElement('script'); s.src = APP;
-    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=20'; t.onload = () => { const x = document.createElement('script'); x.src = 'tienda-extras.js?v=2'; document.body.appendChild(x); }; document.body.appendChild(t); };
+    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=20'; t.onload = () => { const x = document.createElement('script'); x.src = 'tienda-extras.js?v=3'; document.body.appendChild(x); }; document.body.appendChild(t); };
     document.body.appendChild(s);
   };
   let done = false;

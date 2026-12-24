@@ -135,3 +135,4 @@ body.faluchoV2 .shopHeader{display:block;height:auto;position:sticky;top:0;z-ind
 .cartTiers{display:grid;gap:6px;margin:0 0 10px}
 .cartTiers p{margin:0;font-size:13px;background:#eef3fb;color:#061d49;border-radius:10px;padding:8px 10px;line-height:1.35}
 .cartTiers p.ok{background:#e8f6ee;color:#16583a}
+.miniRowCount{color:#667085;font-size:12px}
