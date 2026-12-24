@@ -108,9 +108,15 @@
     if (/sidra|ananá fizz|anana fizz|frizz/.test(t)) return 'Sidras';
     return '';
   };
+  // ---- Ofertas de la semana: productos con SI en la columna "semanal" de la planilla.
+  // Si ninguno tiene SI en "semanal", usa los de la columna "oferta".
+  const usaSemanal = products.some(p => p.semanal === true);
+  const esSemanal = p => usaSemanal ? p.semanal === true : p.featuredOffer === true;
+  const ofertasSemana = products.filter(p => esSemanal(p) && (p.price || p.boxPrice));
   if (typeof belongsToView === 'function') {
     const originalBelongs = belongsToView;
     belongsToView = function (p) {
+      if (activeView === 'Ofertas') return esSemanal(p);
       if (activeView === 'Fiestas') return esFiesta(p);
       if (p.cat === 'Fiestas' && activeView !== 'Todos' && activeView !== 'Ofertas') return false;
       return originalBelongs(p);
@@ -143,6 +149,12 @@
   }
   const fiestaOpt = document.querySelector('[data-choose="Fiestas"]');
   if (fiestaOpt) fiestaOpt.hidden = !hayFiestas;
+  if (ofertasSemana.length && tabs && !tabs.querySelector('[data-view="Ofertas"]')) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.view = 'Ofertas'; b.textContent = '🔥 Ofertas';
+    tabs.prepend(b);
+  }
+  const ofertasOpt = document.querySelector('[data-choose="Ofertas"]');
+  if (ofertasOpt) ofertasOpt.hidden = !ofertasSemana.length;
 
   const unfiltered = () => !query && activeSubcategory === 'all' && activeDetail === 'all' && activeBrand === 'all' && !buyerMode && !businessSelection;
   const ROW_MAX = 12;
@@ -174,7 +186,8 @@
         grid.classList.add('rows');
         const top = topSellers(list).filter(p => p.cat !== 'Combos');
         const topHtml = top.length >= 2 ? `<section class="miniRow topRow"><div class="miniRowHead"><h2>⭐ Más vendidos</h2></div><div class="miniRail">${top.slice(0, ROW_MAX).map(miniCard).join('')}</div></section>` : '';
-        grid.innerHTML = topHtml + [...groups].map(([g, items]) => `<section class="miniRow">
+        const ofertasHtml = activeView !== 'Ofertas' && ofertasSemana.length ? `<section class="miniRow topRow offerRow"><div class="miniRowHead"><h2>🔥 Ofertas de la semana</h2><button type="button" data-view="Ofertas">Ver todas (${ofertasSemana.length})</button></div><div class="miniRail">${ofertasSemana.slice(0, ROW_MAX).map(miniCard).join('')}</div></section>` : '';
+        grid.innerHTML = ofertasHtml + topHtml + [...groups].map(([g, items]) => `<section class="miniRow">
           <div class="miniRowHead"><h2>${esc(g)}</h2><button type="button" data-subcategory="${esc(g)}">Ver todos (${items.length})</button></div>
           <div class="miniRail">${items.slice(0, ROW_MAX).map(miniCard).join('')}${items.length > ROW_MAX ? `<button class="miniMore" type="button" data-subcategory="${esc(g)}">Ver los ${items.length}<br>→</button>` : ''}</div>
         </section>`).join('');

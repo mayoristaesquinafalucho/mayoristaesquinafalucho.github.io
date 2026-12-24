@@ -1,10 +1,10 @@
 // Pantalla inicial "¿Qué buscás?". Al elegir, abre esa categoría del catálogo.
-// Link directo sin la pregunta: ?ver=fiestas | ?ver=combos | ?ver=bebidas | ?ver=alimentos | ?ver=todo
+// Link directo sin la pregunta: ?ver=ofertas | ?ver=combos | ?ver=bebidas | ?ver=alimentos | ?ver=todo
 // Cotización directa: ?ver=cotizacion
 (() => {
   const WA = '541164591826';
   const OPTIONS = [
-    { view: 'Fiestas', label: '🎄 Fiestas', hint: 'Pan dulce, sidras, espumantes, estuches y más', fiesta: true },
+    { view: 'Ofertas', label: '🔥 Ofertas de la semana', hint: 'Los mejores precios, nuevos cada lunes', fiesta: true, badge: 'Cada lunes' },
     { view: 'Combos', label: 'Combos', hint: 'Packs armados con mejor precio', img: 'assets/combo-2-almacen-limpieza.png' },
     { view: 'Bebidas', label: 'Bebidas', hint: 'Vinos, aperitivos, gaseosas y más', img: 'assets/bebidas-chandon-extra-brut.svg' },
     { view: 'Alimentos', label: 'Alimentos', hint: 'Almacén, lácteos y más', img: 'assets/aceite-girasol-el-paisano-900cc.png' }
@@ -67,7 +67,7 @@
     <div class="chooserMain">
       <h1 id="chooserTitle">¿Qué buscás?</h1>
       <p class="sub">Precios mayoristas, sin mínimo de compra.</p>
-      <div class="chooserOpts">${OPTIONS.map(o => `<button class="chooserOpt${o.fiesta ? ' fiesta' : ''}" type="button" data-choose="${o.view}"><div><b>${o.label}${o.fiesta ? '<em>Temporada</em>' : ''}</b><span>${o.hint}</span></div><i aria-hidden="true">→</i></button>`).join('')}</div>
+      <div class="chooserOpts">${OPTIONS.map(o => `<button class="chooserOpt${o.fiesta ? ' fiesta' : ''}" type="button" data-choose="${o.view}"><div><b>${o.label}${o.badge ? `<em>${o.badge}</em>` : ''}</b><span>${o.hint}</span></div><i aria-hidden="true">→</i></button>`).join('')}</div>
       <button class="chooserQuote" type="button" data-quote="start"><div><b>📋 Pedir cotización mayorista</b><span>Para tu fiesta, evento, kiosco o comercio</span></div></button>
       <button class="chooserAll" type="button" data-choose="todo">Ver todo el catálogo</button>
       <a class="chooserCanal" href="https://whatsapp.com/channel/0029VbBM2ozAjPXVIJ4BSW3a" target="_blank" rel="noopener">📣 Seguí nuestro canal de ofertas en WhatsApp</a>

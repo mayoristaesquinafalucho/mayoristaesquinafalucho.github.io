@@ -71,6 +71,7 @@
       if (col('oferta') >= 0) p.featuredOffer = yes(get('oferta'));
       if (col('mas_vendido') >= 0) p.bestSeller = yes(get('mas_vendido'));
       if (col('fiestas') >= 0) p.fiestas = yes(get('fiestas'));
+      if (col('semanal') >= 0) p.semanal = yes(get('semanal'));
       if (col('seccion') >= 0) p.seccion = get('seccion');
       if (col('incluye') >= 0) { const inc = get('incluye'); p.incluye = inc ? inc.split(/\s*[;\n]\s*/).filter(Boolean) : []; }
       if (no(get('activo'))) hidden.add(p);
@@ -137,7 +138,7 @@
 
   const start = () => {
     const s = document.createElement('script'); s.src = APP;
-    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=16'; document.body.appendChild(t); };
+    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=17'; document.body.appendChild(t); };
     document.body.appendChild(s);
   };
   let done = false;
