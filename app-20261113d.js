@@ -272,7 +272,56 @@ function save() {
 
 const deliverySelector=document.querySelector('#deliveryType');
 const shippingDialog=document.querySelector('#shippingOptions');
-const shippingChoice=document.querySelector('#shippingChoice');
+const shippingMode=document.querySelector('#shippingMode');
+const shippingQuery=document.querySelector('#shippingQuery');
+const shippingPlace=document.querySelector('#shippingPlace');
+const buyerLocation=document.querySelector('#buyerLocation');
+const zoneChoices={
+  caba:'Envío CABA ($5.000)',
+  gba1:'Envío GBA 1 ($6.000)',
+  gba2:'Envío GBA 2 ($7.000)',
+  lejos:'Envío zonas lejanas ($8.000)',
+  coordinar:'A coordinar',
+};
+const specialChoices={
+  retiro:'Retiro en Av. Alvear 4510, Ciudadela',
+  interior:'Andreani o Andesmar al interior',
+  coordinar:zoneChoices.coordinar,
+};
+const deliveryZones={
+  gba1:['Vicente López','San Isidro','San Fernando','San Martín','Tres de Febrero','Ciudadela','Caseros','Hurlingham','Ituzaingó','Morón','Avellaneda','Lanús','Lomas de Zamora'],
+  gba2:['Tigre','San Miguel','Moreno','Merlo','José C. Paz','Malvinas Argentinas','Ezeiza','Esteban Echeverría','Almirante Brown','Quilmes','Berazategui','Florencio Varela'],
+  lejos:['Escobar','Garín','Ingeniero Maschwitz','Del Viso','Pilar','Derqui','Villa Rosa','Campana','Zárate','Luján','General Rodríguez','Marcos Paz','Cañuelas','San Vicente','Guernica','La Plata','Ensenada','Berisso'],
+};
+const deliveryAliases={
+  'CABA':['Capital Federal','Ciudad Autónoma de Buenos Aires','C.A.B.A.'],
+  'General Rodríguez':['Gral. Rodríguez'],
+  'Ingeniero Maschwitz':['Ing. Maschwitz','Maschwitz'],
+  'José C. Paz':['José Clemente Paz'],
+  'San Martín':['General San Martín'],
+};
+const locationKey=value=>normalize(value).replace(/[^a-z0-9]/g,'');
+const shippingPlaces=[
+  {name:'CABA',zone:'caba'},
+  {name:'La Matanza',zone:'coordinar'},
+  ...Object.entries(deliveryZones).flatMap(([zone,names])=>names.map(name=>({zone,name}))),
+].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+const placeKeys=place=>[place.name,...(deliveryAliases[place.name]||[])].map(locationKey);
+const findShippingPlace=value=>shippingPlaces.find(place=>placeKeys(place).includes(locationKey(value)));
+function refillShippingPlaces(){
+  const typed=locationKey(shippingQuery.value);
+  const selected=findShippingPlace(shippingQuery.value);
+  const matches=shippingPlaces.filter(place=>!typed||placeKeys(place).some(key=>key.includes(typed)));
+  shippingPlace.replaceChildren(new Option(matches.length?'Elegí tu localidad':'No encontramos esa localidad',''));
+  for(const place of matches)shippingPlace.add(new Option(place.name,place.name));
+  if(selected)shippingPlace.value=selected.name;
+}
+function shippingSelection(){
+  const mode=shippingMode.value;
+  if(mode!=='domicilio')return {choice:specialChoices[mode],location:''};
+  const place=findShippingPlace(shippingPlace.value||shippingQuery.value);
+  return {choice:zoneChoices[place?.zone??'coordinar'],location:place?.name??shippingQuery.value.trim()};
+}
 function shippingFee(choice){
   if(choice.startsWith('Retiro'))return 0;
   const amount=choice.match(/\(\$([\d.]+)\)/);
@@ -285,25 +334,50 @@ function renderOrderEstimate(subtotal){
   document.querySelector('#shipLabel').textContent=deliverySelector.selectedOptions[0]?.textContent||'A coordinar';
   cartTotal.textContent=fee===null ? moneyUnit(subtotal)+(subtotal?' + envío':'') : moneyUnit(subtotal+(subtotal?fee:0));
 }
+
+function updateShippingDetail(){
+  const mode=shippingMode.value;
+  document.querySelector('#shippingLocality').hidden=mode!=='domicilio';
+  const {choice,location}=shippingSelection(),fee=shippingFee(choice);
+  const detail=document.querySelector('#shippingDetail');
+  if(mode==='retiro')detail.textContent='Retiro sin cargo en Av. Alvear 4510, Ciudadela.';
+  else if(mode==='interior')detail.textContent='Despachamos por Andreani o Andesmar. Confirmamos el flete por WhatsApp.';
+  else if(mode==='coordinar')detail.textContent='Confirmamos cobertura y costo por WhatsApp.';
+  else if(fee!==null)detail.textContent=choice.replace(/^Envío /,'').replace(/ \(.+$/,'')+' · Envío estimado: '+money(fee)+'.';
+  else if(locationKey(location)===locationKey('La Matanza'))detail.textContent='La Matanza tiene más de una zona de reparto. Confirmamos el precio con tu dirección por WhatsApp.';
+  else detail.textContent='Si no encontrás tu localidad, escribila igual y confirmamos el envío por WhatsApp.';
+}
 function showShipping(){
   shippingDialog.returnValue='';
-  shippingChoice.value=deliverySelector.value;
+  const mode=Object.keys(specialChoices).find(key=>specialChoices[key]===deliverySelector.value);
+  shippingMode.value=mode==='coordinar'?'domicilio':mode||'domicilio';
+  shippingQuery.value=buyerLocation.value;
+  refillShippingPlaces();
   updateShippingDetail();
   shippingDialog.showModal();
 }
-function updateShippingDetail(){
-  const choice=shippingChoice.value,fee=shippingFee(choice);
-  document.querySelector('#shippingDetail').textContent=fee===null?'El envío se confirma por WhatsApp.':fee===0?'Retiro sin cargo en Av. Alvear 4510, Ciudadela.':'Envío estimado: '+money(fee)+'. Confirmamos cobertura y horario por WhatsApp.';
-}
 document.querySelector('#shippingBtn').onclick=showShipping;
 document.querySelector('#cartShippingBtn').onclick=showShipping;
-shippingChoice.onchange=updateShippingDetail;
+shippingMode.onchange=updateShippingDetail;
+shippingQuery.oninput=()=>{refillShippingPlaces();updateShippingDetail();};
+shippingPlace.onchange=()=>{
+  if(shippingPlace.value){shippingQuery.value=shippingPlace.value;refillShippingPlaces();}
+  updateShippingDetail();
+};
 shippingDialog.addEventListener('close',()=>{
   if(shippingDialog.returnValue!=='apply')return;
-  deliverySelector.value=shippingChoice.value;
+  const {choice,location}=shippingSelection();
+  deliverySelector.value=choice;
+  if(location)buyerLocation.value=location;
   renderCart();
 });
-deliverySelector.addEventListener('change',renderCart);
+buyerLocation.addEventListener('change',()=>{
+  if(!Object.values(specialChoices).includes(deliverySelector.value)){
+    const place=findShippingPlace(buyerLocation.value);
+    deliverySelector.value=zoneChoices[place?.zone??'coordinar'];
+    renderCart();
+  }
+});
 function renderCart() {
   const entries = orderEntries(basket);
   const itemCount = entries.reduce((sum, item) => sum + item.quantity, 0);
