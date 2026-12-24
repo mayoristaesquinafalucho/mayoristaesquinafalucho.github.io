@@ -370,14 +370,24 @@ document.addEventListener('click',event=>{
 document.addEventListener('click',event=>{if(event.target.closest('[data-view],[data-buyer]')){activeBrand='all';businessSelection=''}},true);
 document.querySelector('#searchBtn').onclick=()=>{document.querySelector('#catalogo').scrollIntoView();document.querySelector('#search').focus()};document.querySelector('#cartBtn').onclick=document.querySelector('#floatingCart').onclick=()=>openCart();document.querySelector('#closeCart').onclick=document.querySelector('#overlay').onclick=()=>openCart(false);document.addEventListener('keydown',event=>{if(event.key==='Escape'){openCart(false);closeProductDetail()}});search.oninput=e=>{const previous=query;query=searchWords(e.target.value).length?e.target.value.trim():'';if(query&&!previous){businessSelection=buyerMode='';activeView='Todos';activeBrand=purchaseMode=purchaseType.value='all';renderSubcategoryTabs()}visibleLimit=30;renderCatalog()};sort.onchange=e=>{sortMode=e.target.value;visibleLimit=30;renderCatalog()};purchaseType.onchange=e=>{purchaseMode=e.target.value;visibleLimit=30;renderCatalog()};loadMore.onclick=()=>{visibleLimit+=30;renderCatalog()};clearFilters.onclick=()=>{businessSelection='';activeView='Alimentos';activeSubcategory='all';activeDetail='all';activeBrand='all';buyerMode='';purchaseMode='all';query='';sortMode='featured';search.value='';sort.value='featured';purchaseType.value='all';visibleLimit=30;renderSubcategoryTabs();renderCatalog()};
 const orderEndpoint="https://pedidos-falucho-receptor.solwheeler3.chatgpt.site/api/orders";
+// begin_checkout: se registra una sola vez por carrito, cuando la persona empieza a completar
+// sus datos o toca Enviar (antes de validar), así se distingue de purchase (pedido enviado).
+let checkoutStarted=false;
+function markCheckoutStarted(){
+  const entries=orderEntries(basket);
+  if(checkoutStarted||!entries.length)return;
+  checkoutStarted=true;
+  trackMeta('InitiateCheckout',{content_ids:entries.map(entry=>String(entry.product.id)),content_type:'product',value:entries.reduce((sum,item)=>sum+item.price*item.quantity,0),currency:'ARS',num_items:entries.reduce((sum,entry)=>sum+entry.quantity,0)});
+}
+document.querySelectorAll('.buyerQuick,.buyerForm').forEach(box=>{box.addEventListener('focusin',markCheckoutStarted);box.addEventListener('toggle',markCheckoutStarted)});
 checkoutButton.onclick=async()=>{
   const entries=orderEntries(basket);
   if(submittingOrder||!entries.length)return;
+  markCheckoutStarted();
   const name=document.querySelector("#buyerName").value.trim(),phone=document.querySelector("#buyerPhone").value.trim(),location=document.querySelector("#buyerLocation").value.trim(),type=document.querySelector("#buyerType").value,delivery=document.querySelector("#deliveryType").value,notes=document.querySelector("#buyerNotes").value.trim(),error=document.querySelector("#checkoutError"),validPhone=phone.replace(/\D/g,"").length>=8;
   if(!name||!validPhone){const missing=[!name&&'nombre',!phone?'whatsapp':!validPhone&&'whatsapp_invalido'].filter(Boolean).join(',');try{gtag('event','checkout_error',{campos:missing})}catch{}error.textContent=!name&&!phone?"Completá tu nombre y tu WhatsApp para enviar el pedido.":!name?"Falta tu nombre para enviar el pedido.":!phone?"Falta tu WhatsApp para enviar el pedido.":"Revisá tu WhatsApp: tiene que tener al menos 8 números.";error.hidden=false;(!name?document.querySelector("#buyerName"):document.querySelector("#buyerPhone")).focus();return}
   error.hidden=true;
   const lines=entries.map(({quantity,product,format,price})=>"• "+quantity+" x "+product.name+" ("+productFormat(product,format)+") — "+money(price*quantity)),total=entries.reduce((sum,item)=>sum+item.price*item.quantity,0),customer="Nombre: "+name+"\nWhatsApp: "+phone+(location?"\nLocalidad: "+location:"")+"\nTipo de cliente: "+type+"\nEntrega: "+delivery+(notes?"\nObservaciones: "+notes:""),clientOrderId=localStorage.getItem("falucho-pending-order-id")||("web-"+Date.now()+"-"+Math.random().toString(36).slice(2,12)),intakeNotes=[notes,"WhatsApp: "+phone].filter(Boolean).join(" · ");
-  trackMeta('InitiateCheckout',{content_ids:entries.map(entry=>String(entry.product.id)),content_type:'product',value:total,currency:'ARS',num_items:entries.reduce((sum,entry)=>sum+entry.quantity,0)});
   localStorage.setItem("falucho-pending-order-id",clientOrderId);
   submittingOrder=true;
   checkoutButton.disabled=true;
@@ -393,6 +403,7 @@ checkoutButton.onclick=async()=>{
     const whatsappUrl="https://wa.me/541164591826?text="+encodeURIComponent(message);
     localStorage.setItem("falucho-last-whatsapp-url",whatsappUrl);
     basket={};
+    checkoutStarted=false;
     document.querySelector('.buyerForm').open=false;
     save();
     openCart();
