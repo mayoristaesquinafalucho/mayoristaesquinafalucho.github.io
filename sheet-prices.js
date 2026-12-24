@@ -137,7 +137,7 @@
 
   const start = () => {
     const s = document.createElement('script'); s.src = APP;
-    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=15'; document.body.appendChild(t); };
+    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=16'; document.body.appendChild(t); };
     document.body.appendChild(s);
   };
   let done = false;
