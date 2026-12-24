@@ -4,7 +4,7 @@
   if (typeof renderCatalog !== 'function' || typeof card !== 'function') return;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const fmt = n => (typeof money === 'function' ? money(n) : '$ ' + Number(n).toLocaleString('es-AR'));
+  const fmt = n => moneyUnit(n);
   const qtyOf = k => Number((basket || {})[k] || 0);
   const boxLabel = p => (typeof boxTitle === 'function' ? boxTitle(p) : 'Caja' + (p.boxQuantity ? ' x' + p.boxQuantity : ''));
 
@@ -19,14 +19,14 @@
     const out = [];
     if (!p.boxOnly && p.price) out.push({ k: `${p.id}:unit`, label: 'Unidad', price: p.price, old: p.regularPrice && p.regularPrice > p.price ? p.regularPrice : 0 });
     if (p.boxPrice) {
-      const each = p.boxUnitPrice || (p.boxQuantity ? Math.round(p.boxPrice / p.boxQuantity) : 0);
+      const each = p.boxUnitPrice || (p.boxQuantity ? (p.boxPrice / p.boxQuantity) : 0);
       const ok = each && p.price && each < p.price;
-      out.push({ k: `${p.id}:box`, label: boxLabel(p), price: p.boxPrice, each: ok ? each : 0, save: ok ? Math.round((1 - each / p.price) * 100) : 0, box: true });
+      out.push({ k: `${p.id}:box`, label: boxLabel(p), price: p.boxPrice, each: p.boxQuantity ? each : 0, save: ok ? Math.round((1 - each / p.price) * 100) : 0, box: true });
     }
     return out;
   };
-  const lineHtml = (p, l, many) => `<div class="miniLine${l.box ? ' isBox' : ''}" data-line="${l.k}">
-      <div class="miniPrice">${many || l.box ? `<small class="miniLabel">${esc(l.label)}</small>` : ''}${l.old ? `<s>${fmt(l.old)}</s>` : ''}<strong>${fmt(l.price)}</strong>${l.each ? `<small class="miniEach">${fmt(l.each)} c/u</small>` : ''}${l.save >= 1 ? `<small class="miniSave">Ahorrás ${l.save}%</small>` : ''}</div>
+  const lineHtml = (p, l) => `<div class="miniLine${l.box ? ' isBox' : ''}" data-line="${l.k}">
+      <div class="miniPrice"><small class="miniLabel">${esc(l.label)}</small>${l.old ? `<s>${fmt(l.old)}</s>` : ''}<strong>${fmt(l.price)}</strong>${l.each ? `<small class="miniEach">${fmt(l.each)} c/u</small>` : ''}${l.save >= 1 ? `<small class="miniSave">Ahorrás ${l.save}%</small>` : ''}</div>
       <span class="miniCtl">${qtyHtml(l.k, p.name + ' ' + l.label)}</span></div>`;
 
   // Si los combos vienen de la planilla, saca los que estaban escritos en el código.
@@ -41,9 +41,10 @@
     const ls = lines(p);
     return `<article class="card mini" data-mini="${esc(p.id)}">
       <button class="miniImg" type="button" data-product-detail="${esc(p.id)}" aria-label="Ver ${esc(p.name)}"><img loading="lazy" src="${esc(p.img)}" alt="">${p.featuredOffer ? '<em>Oferta</em>' : ''}</button>
+      ${p.brand? `<span class="miniBrand">${esc(p.brand)}</span>`:""}
       <button class="miniName" type="button" data-product-detail="${esc(p.id)}">${esc(p.name)}</button>
       ${(p.incluye || []).length ? `<details class="miniItems"><summary>Qué trae (${p.incluye.length})</summary><ul>${p.incluye.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
-      <div class="miniFoot">${ls.map(l => lineHtml(p, l, ls.length > 1)).join('')}</div>
+      <div class="miniFoot">${ls.map(l => lineHtml(p, l)).join('')}</div>
     </article>`;
   };
   const igCode = u => { const m = String(u || '').match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reels?|tv)\/([A-Za-z0-9_-]+)/); return m ? m[1] : ''; };
@@ -173,8 +174,13 @@
     const grid = productGrid;
     grid.classList.remove('rows');
     document.querySelector('.miniBack')?.remove();
+    if (unfiltered() && activeView === 'Todos' && sortMode === 'featured' && purchaseMode === 'all') {
+      const list=filteredProducts();
+      const top=topSellers(list);
+      grid.innerHTML=[...top,...list.filter(p=>!top.includes(p))].slice(0,visibleLimit).map(miniCard).join('');
+    }
     // En Ofertas se muestran todas juntas, sin filas por categoría ni "Más vendidos".
-    if (unfiltered() && activeView !== 'Combos' && activeView !== 'Ofertas') {
+    if (unfiltered() && !['Todos','Combos','Ofertas'].includes(activeView)) {
       const list = filteredProducts();
       const groups = new Map();
       for (const p of list) { const g = subcategoryGroup(p) || 'Otros'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
@@ -221,7 +227,7 @@
 
   const css = document.createElement('style');
   css.textContent = `
-  body.simpleMode .heroBanner,body.simpleMode .servicePromises,body.simpleMode #como-comprar,body.simpleMode #combos,body.simpleMode #destacados,body.simpleMode #combos-en-video,body.simpleMode #marcas,body.simpleMode #informacion,body.simpleMode #mayoristas,body.simpleMode .catalogFootnote{display:none!important}
+  body.simpleMode #marcas,body.simpleMode #mayoristas{display:none!important}
   body.simpleMode #catalogo{padding-top:16px}
   body.simpleMode #catalogo .catalogTools{position:sticky;top:var(--hdr,74px);z-index:15;margin:0 -2px 10px;padding:10px 2px;background:#fff;border:0;box-shadow:none;grid-template-columns:1fr}
   body.simpleMode #catalogo .catalogTools #repeatOrderShortcut{display:none}
@@ -277,24 +283,8 @@
 
   const setHdr = () => { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); };
   setHdr(); window.addEventListener('resize', setHdr);
-  const sInput = document.getElementById('search'); if (sInput) sInput.placeholder = 'Buscar: fernet, aceite, yerba…';
+  
 
-  if (typeof renderCart === 'function') {
-    const baseCart = renderCart;
-    renderCart = function () {
-      const r = baseCart.apply(this, arguments);
-      try {
-        const box = cartTotal && cartTotal.parentElement;
-        if (box && !document.querySelector('.cartShip')) {
-          const d = document.createElement('div'); d.className = 'cartShip';
-          d.innerHTML = '<b>🚚 Entregas de 17 a 21 hs</b>Retiro sin cargo en Av. Alvear 4510, Ciudadela (lunes a viernes de 9 a 16 hs).' + '<details class="zoneList"><summary>¿Cuánto salen los envíos a mi localidad?</summary><p><b>CABA · $5.000:</b> Capital Federal.</p><p><b>GBA 1 · $6.000:</b> Vicente López, San Isidro, San Fernando, San Martín, Tres de Febrero (Ciudadela, Caseros), Hurlingham, Ituzaingó, Morón, La Matanza (zona cercana a Capital), Avellaneda, Lanús y Lomas de Zamora.</p><p><b>GBA 2 · $7.000:</b> Tigre, Malvinas Argentinas, José C. Paz, San Miguel, Moreno, Merlo, La Matanza (resto), Ezeiza, Esteban Echeverría, Almirante Brown, Quilmes, Florencio Varela y Berazategui.</p><p><b>Zonas lejanas · $8.000:</b> Escobar, Garín, Ing. Maschwitz, Del Viso, Pilar, Derqui, Villa Rosa, Campana, Zárate, Luján, Gral. Rodríguez, Marcos Paz, Cañuelas, San Vicente, Guernica, La Plata, Ensenada y Berisso.</p></details>';
-          box.parentElement.insertBefore(d, box);
-        }
-      } catch (e) {}
-      return r;
-    };
-    renderCart();
-  }
   renderCatalog();
   document.documentElement.classList.remove('cargando');
 })();

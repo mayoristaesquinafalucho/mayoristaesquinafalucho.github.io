@@ -23,7 +23,7 @@ const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',ma
 function initMetaPixel(){const pixelId=String(window.FALUCHO_META_PIXEL_ID||'').trim();if(!pixelId||window.fbq)return;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=true;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=true;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',pixelId);fbq('track','PageView')}
 const trackMeta=(eventName,parameters={})=>{if(typeof window.fbq==='function')window.fbq('track',eventName,parameters)};
 initMetaPixel();
-let basket=JSON.parse(localStorage.getItem('falucho-cart')||'{}'),activeView='Alimentos',activeSubcategory='all',activeDetail='all',activeBrand='all',buyerMode='',purchaseMode='all',query='',sortMode='featured',visibleLimit=30;
+let basket=JSON.parse(localStorage.getItem('falucho-cart')||'{}'),activeView='Todos',activeSubcategory='all',activeDetail='all',activeBrand='all',buyerMode='',purchaseMode='all',query='',sortMode='featured',visibleLimit=30;
 if(!localStorage.getItem('falucho-combo-id-fix')){['389','390','391','392','393'].forEach(id=>delete basket[id]);localStorage.setItem('falucho-cart',JSON.stringify(basket));localStorage.setItem('falucho-combo-id-fix','1')}
 
 const viewMenus={Ofertas:['Alimentos','Bebidas','Limpieza'],Alimentos:['Pastas, arroz, harinas y legumbres','Desayuno y dulces','Lácteos y quesos','Galletitas y snacks','Golosinas y alfajores','Panificados y tapas','Salsas, aderezos y conservas','Aceites, condimentos y otros'],Bebidas:['Gaseosas','Aguas y aguas saborizadas','Jugos','Energizantes','Vinos','Espumantes','Cervezas','Aperitivos','Vodka, gin y tequila','Whisky y licores'],Limpieza:['Lavadero','Cocina','Baño y desinfección','Papel e higiene','Otros de limpieza'],Combos:['Combos de almacén','Desayuno y merienda','Bebidas','Limpieza','Familiares'],Todos:['Alimentos','Bebidas','Limpieza','Combos']};
@@ -57,7 +57,9 @@ function oneEditApart(term, word) {
 
 function wordScore(term, words) {
   if (words.includes(term)) return 4;
-  if (/^\d/.test(term)) return 0;
+  if (/^\d/.test(term)) {
+    return /^\d+(?:d\d+)?$/.test(term) && words.some(word => word.replace(/(?:kg|ml|g|l)$/,'')===term) ? 3 : 0;
+  }
   if (term.length >= 2 && words.some(word => word.startsWith(term))) return 3;
   if (term.length >= 4 && words.some(word => oneEditApart(term, word))) return 1;
   return 0;
@@ -188,7 +190,7 @@ function filteredProducts() {
   if (sortMode === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
   return list;
 }
-function renderCatalog(){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',!query&&!buyerMode&&!businessSelection&&b.dataset.view===activeView));document.querySelectorAll('[data-buyer]').forEach(b=>b.classList.toggle('active',b.dataset.buyer===buyerMode));const buyerNotice=document.querySelector('#buyerNotice');if(buyerNotice){buyerNotice.hidden=!(buyerMode||businessSelection);buyerNotice.textContent=businessSelection?document.querySelector(`[data-business-selection="${businessSelection}"]`).textContent:'';if(buyerMode)buyerNotice.innerHTML=`<b>Selección para ${buyerMode==='Hogar'?'tu hogar':buyerMode}</b><span>Te mostramos los productos más útiles para este tipo de compra. Podés seguir filtrando o ver todo el catálogo.</span>`}const list=filteredProducts();productGrid.innerHTML=list.length?list.slice(0,visibleLimit).map(card).join(''):`<p class="categoryEmpty">${activeView==='Ofertas'&&!query?'Próximamente vas a encontrar acá nuestras mejores ofertas.':'No encontramos productos con esos filtros.'}</p>`;resultsCount.textContent=`${list.length} ${list.length===1?'producto':'productos'}${query?' encontrados':''}`;loadMore.hidden=list.length<=visibleLimit;clearFilters.hidden=activeView==='Ofertas'&&activeSubcategory==='all'&&!buyerMode&&purchaseMode==='all'&&!query&&sortMode==='featured';document.querySelector('#offersNotice').hidden=Boolean(query)||Boolean(buyerMode)||activeView!=='Ofertas'}
+function renderCatalog(){document.body.classList.toggle('shopSearching',Boolean(query));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',!query&&!buyerMode&&!businessSelection&&b.dataset.view===activeView));document.querySelectorAll('[data-buyer]').forEach(b=>b.classList.toggle('active',b.dataset.buyer===buyerMode));const buyerNotice=document.querySelector('#buyerNotice');if(buyerNotice){buyerNotice.hidden=!(buyerMode||businessSelection);buyerNotice.textContent=businessSelection?document.querySelector(`[data-business-selection="${businessSelection}"]`).textContent:'';if(buyerMode)buyerNotice.innerHTML=`<b>Selección para ${buyerMode==='Hogar'?'tu hogar':buyerMode}</b><span>Te mostramos los productos más útiles para este tipo de compra. Podés seguir filtrando o ver todo el catálogo.</span>`}const list=filteredProducts();productGrid.innerHTML=list.length?list.slice(0,visibleLimit).map(card).join(''):`<p class="categoryEmpty">${activeView==='Ofertas'&&!query?'Próximamente vas a encontrar acá nuestras mejores ofertas.':'No encontramos productos con esos filtros.'}</p>`;resultsCount.textContent=`${list.length} ${list.length===1?'producto':'productos'}${query?' encontrados':''}`;loadMore.hidden=list.length<=visibleLimit;clearFilters.hidden=activeView==='Ofertas'&&activeSubcategory==='all'&&!buyerMode&&purchaseMode==='all'&&!query&&sortMode==='featured';document.querySelector('#offersNotice').hidden=Boolean(query)||Boolean(buyerMode)||activeView!=='Ofertas'}
 
 for (const [key, quantity] of Object.entries(basket)) {
   if (!key.includes(':')) {
@@ -260,6 +262,40 @@ function save() {
   renderCart();
 }
 
+const deliverySelector=document.querySelector('#deliveryType');
+const shippingDialog=document.querySelector('#shippingOptions');
+const shippingChoice=document.querySelector('#shippingChoice');
+function shippingFee(choice){
+  if(choice.startsWith('Retiro'))return 0;
+  const amount=choice.match(/\(\$([\d.]+)\)/);
+  return amount ? Number(amount[1].replace(/\./g,'')) : null;
+}
+function renderOrderEstimate(subtotal){
+  const choice=deliverySelector.value,fee=shippingFee(choice);
+  document.querySelector('#cartSubtotal').textContent=moneyUnit(subtotal);
+  document.querySelector('#cartShipCost').textContent=fee===null?'A confirmar':fee===0?'Sin cargo':money(fee);
+  document.querySelector('#shipLabel').textContent=deliverySelector.selectedOptions[0]?.textContent||'A coordinar';
+  cartTotal.textContent=fee===null ? moneyUnit(subtotal)+(subtotal?' + envío':'') : moneyUnit(subtotal+(subtotal?fee:0));
+}
+function showShipping(){
+  shippingDialog.returnValue='';
+  shippingChoice.value=deliverySelector.value;
+  updateShippingDetail();
+  shippingDialog.showModal();
+}
+function updateShippingDetail(){
+  const choice=shippingChoice.value,fee=shippingFee(choice);
+  document.querySelector('#shippingDetail').textContent=fee===null?'El envío se confirma por WhatsApp.':fee===0?'Retiro sin cargo en Av. Alvear 4510, Ciudadela.':'Envío estimado: '+money(fee)+'. Confirmamos cobertura y horario por WhatsApp.';
+}
+document.querySelector('#shippingBtn').onclick=showShipping;
+document.querySelector('#cartShippingBtn').onclick=showShipping;
+shippingChoice.onchange=updateShippingDetail;
+shippingDialog.addEventListener('close',()=>{
+  if(shippingDialog.returnValue!=='apply')return;
+  deliverySelector.value=shippingChoice.value;
+  renderCart();
+});
+deliverySelector.addEventListener('change',renderCart);
 function renderCart() {
   const entries = orderEntries(basket);
   const itemCount = entries.reduce((sum, item) => sum + item.quantity, 0);
@@ -267,7 +303,7 @@ function renderCart() {
   cartCount.textContent = itemCount;
   cartItems.className = 'cartItems';
   cartItems.innerHTML = entries.length ? entries.map(({key,quantity,product,format,price}) => `<div class="cartRow"><img src="${product.img}" alt=""><div><p><b>${product.name}</b></p><small class="cartFormat">${productFormat(product,format)}</small><span>${money(price*quantity)}</span></div><div class="qty"><button type="button" data-qty="${key}" data-d="-1" aria-label="Restar">−</button><b>${quantity}</b><button type="button" data-qty="${key}" data-d="1" aria-label="Sumar">+</button></div></div>`).join('') : '<p class="empty">Tu carrito está vacío.</p>';
-  cartTotal.textContent = money(subtotal);
+  renderOrderEstimate(subtotal);
   floatingOrder.querySelector('em').textContent = `${itemCount} ${itemCount === 1 ? 'producto' : 'productos'} · ${money(subtotal)}`;
   floatingOrder.hidden = !itemCount;
   document.body.classList.toggle('hasOrder', itemCount > 0);
@@ -302,7 +338,12 @@ function repeatOrder() {
   const savedItems = lastOrder();
   const available = orderEntries(savedItems).filter(({product}) =>
     product.stock === undefined || product.stock === null || product.stock === '' || Number(product.stock) > 0);
-  for (const {key, quantity} of available) setQuantity(key, basketQuantity(key) + quantity);
+  if(available.length&&orderEntries(basket).length){
+    const replace=window.confirm('Ya tenés productos en el carrito. Tocá Aceptar para reemplazarlo por el último pedido o Cancelar para conservarlo.');
+    if(!replace)return;
+    basket={};
+  }
+  for (const {key, quantity} of available) setQuantity(key, quantity);
   save();
   const skipped = Object.keys(savedItems).length - available.length;
   repeatNotice.textContent = available.length ? `Agregamos tu último pedido con los precios vigentes.${skipped ? ' Algunas presentaciones ya no están disponibles.' : ''}` : 'Los productos de tu último pedido ya no están disponibles.';
@@ -398,7 +439,9 @@ checkoutButton.onclick=async()=>{
     const response=await fetch(orderEndpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({clientOrderId,customerName:name,phone,locality:location||'A confirmar por WhatsApp',buyerType:type,deliveryType:delivery,notes:intakeNotes,total,items:entries.map(({quantity,product,format,price})=>({productCode:String(product.id),productName:product.name,format,quantity,unitsPerBox:format==='box'?product.boxQuantity||null:format==='pair'?2:null,price,lineTotal:price*quantity})),website:""})});
     const result=await response.json().catch(()=>({}));
     if(!response.ok||!result.ok)throw new Error(result.error||"No se pudo registrar el pedido");
-    const message="Hola, quiero hacer este pedido:\n\n"+lines.join("\n")+"\n\nTotal estimado: "+money(total)+"\n\n"+customer+"\n\nReferencia del pedido: "+clientOrderId+"\n\n¿Me confirman stock, precio final y envío?";
+    const fee=shippingFee(delivery);
+    const breakdown="Subtotal: "+moneyUnit(total)+"\nEnvío: "+(fee===null?"A confirmar":fee===0?"Sin cargo":money(fee))+"\nTotal estimado: "+(fee===null?moneyUnit(total)+" + envío":moneyUnit(total+fee));
+    const message="Hola, quiero hacer este pedido:\n\n"+lines.join("\n")+"\n\n"+breakdown+"\n\n"+customer+"\n\nReferencia del pedido: "+clientOrderId+"\n\n¿Me confirman stock, precio final y envío?";
     localStorage.setItem("falucho-buyer",JSON.stringify({name,phone,location,type,delivery,notes}));
     localStorage.removeItem("falucho-pending-order-id");
     localStorage.setItem(lastOrderKey, JSON.stringify(Object.fromEntries(entries.map(({key,quantity}) => [key,quantity]))));

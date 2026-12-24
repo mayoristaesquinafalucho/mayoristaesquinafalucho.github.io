@@ -127,8 +127,8 @@
     const catalog = document.querySelector('#catalogo');
     const tab = view && document.querySelector(`.catalogTabs [data-view="${view}"]`);
     if (tab) tab.click();
-    const target = document.querySelector('.catalogTools') || document.querySelector('.catalogTabs') || catalog;
-    if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    if (view !== 'Todos' && catalog) setTimeout(() => catalog.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+    else window.scrollTo({top:0,behavior:'smooth'});
     if (typeof window.fbq === 'function') window.fbq('trackCustom', 'EligioCategoria', { categoria: view });
   };
 
@@ -186,6 +186,14 @@
     whenReady(() => openView(v === 'todo' ? 'Todos' : v));
   });
 
+  document.querySelector('[data-chooser-open]')?.addEventListener('click', e => {
+    e.preventDefault();
+    showStep('');
+    box.hidden = false;
+    document.body.classList.add('chooserOpen');
+    box.scrollTop = 0;
+    box.querySelector('[data-choose]:not([hidden])')?.focus({preventScroll:true});
+  });
   const param = (new URLSearchParams(location.search).get('ver') || '').toLowerCase();
   if (param === 'cotizacion') showStep('1');
   const direct = OPTIONS.find(o => o.view.toLowerCase() === param);
