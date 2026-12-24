@@ -7,7 +7,8 @@
     { view: 'Ofertas', label: '🔥 Ofertas de la semana', hint: 'Los mejores precios, nuevos cada lunes', fiesta: true, badge: 'Cada lunes' },
     { view: 'Combos', label: 'Combos', hint: 'Packs armados con mejor precio', img: 'assets/combo-2-almacen-limpieza.png' },
     { view: 'Bebidas', label: 'Bebidas', hint: 'Vinos, aperitivos, gaseosas y más', img: 'assets/bebidas-chandon-extra-brut.svg' },
-    { view: 'Alimentos', label: 'Alimentos', hint: 'Almacén, lácteos y más', img: 'assets/aceite-girasol-el-paisano-900cc.png' }
+    { view: 'Alimentos', label: 'Alimentos', hint: 'Almacén, lácteos y más', img: 'assets/aceite-girasol-el-paisano-900cc.png' },
+    { view: 'Limpieza', label: 'Limpieza', hint: 'Lavandina, detergente, papel y más', img: 'assets/limpieza-ayudin-cocina.svg' }
   ];
 
   const css = `

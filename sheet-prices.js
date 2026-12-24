@@ -130,7 +130,7 @@
       const previous = entries.get(row.id) || {};
       const p = {
         ...previous, id:row.id, name:row.name, slug:previous.slug || slug(row.name), brand:row.brand,
-        cat:row.category, categories:[row.category], price:row.unit, regularPrice:null,
+        cat:row.category, categories:[row.category], price:row.unit, regularPrice:Number(row.regularPrice)>Number(row.unit)?Number(row.regularPrice):null,
         boxPrice:row.box, boxQuantity:row.quantity, boxUnitPrice:row.box && row.quantity ? row.box / row.quantity : null,
         boxOnly:!row.unit && Boolean(row.box), img:row.image || previous.img || 'assets/banner-combos.png',
         featuredOffer:row.offer, semanal:row.offer===true, stock:row.stock, tierQty:Number(row.tierQty)||null, tierBox:Number(row.tierBox)||null, outOfStock:row.outOfStock===true||row.sinStock===true||row.available===false, bestSeller:row.best, seccion:row.section, incluye:row.combo ? [] : row.includes,
@@ -145,7 +145,7 @@
 
   const start = () => {
     const s = document.createElement('script'); s.src = APP;
-    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=20'; t.onload = () => { const x = document.createElement('script'); x.src = 'tienda-extras.js?v=3'; document.body.appendChild(x); }; document.body.appendChild(t); };
+    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=20'; t.onload = () => { const x = document.createElement('script'); x.src = 'tienda-extras.js?v=4'; document.body.appendChild(x); }; document.body.appendChild(t); };
     document.body.appendChild(s);
   };
   let done = false;

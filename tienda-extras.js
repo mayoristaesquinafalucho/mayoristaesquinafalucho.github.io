@@ -104,10 +104,82 @@
       if (notes.length) host.insertAdjacentHTML('afterbegin', `<div class="cartTiers">${notes.join('')}</div>`);
     };
   }
+
+  // ---- Ofertas: precio anterior tachado y % de descuento (la Gestión manda regularPrice) ----
+  const offPct = p => p.regularPrice && p.price && p.regularPrice > p.price ? Math.round((1 - p.price / p.regularPrice) * 100) : 0;
+
+  // ---- Temporada: después del 1/1 se va "Fiestas" y aparece "Verano" (hasta fin de febrero) ----
+  const hoy = new Date(), forzar = /[?&]verano=1/.test(location.search);
+  const esVerano = forzar || (hoy >= new Date(2027, 0, 1) && hoy.getMonth() <= 1);
+  const VERANO_BEB = ['Gaseosas', 'Aguas y aguas saborizadas', 'Jugos', 'Energizantes', 'Cervezas', 'Aperitivos', 'Espumantes'];
+  const veranoGroup = p => {
+    if (p.cat === 'Bebidas' && typeof beverageGroup === 'function') { const g = beverageGroup(p); return VERANO_BEB.includes(g) ? g : ''; }
+    if (p.cat === 'Alimentos' && typeof foodGroup === 'function' && foodGroup(p) === 'Galletitas y snacks') return 'Snacks para la previa';
+    if (p.cat === 'Fiestas' && /sidra/i.test(p.name || '')) return 'Espumantes';
+    return '';
+  };
+  if (esVerano) {
+    const tabs = document.querySelector('.catalogTabs');
+    tabs?.querySelector('[data-view="Fiestas"]')?.remove();
+    document.querySelector('[data-choose="Fiestas"]')?.setAttribute('hidden', '');
+    try { if (activeView === 'Fiestas') activeView = 'Todos'; } catch (_) {}
+    if (tabs && !tabs.querySelector('[data-view="Verano"]')) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.view = 'Verano'; b.textContent = '☀️ Verano';
+      tabs.prepend(b);
+    }
+    if (typeof belongsToView === 'function') { const bv = belongsToView; belongsToView = function (p) { return activeView === 'Verano' ? Boolean(veranoGroup(p)) : bv(p); }; }
+    if (typeof subcategoryGroup === 'function') { const sg = subcategoryGroup; subcategoryGroup = function (p) { return activeView === 'Verano' ? veranoGroup(p) : sg(p); }; }
+  }
+
+  // ---- Buscador: sinónimos y sugerencias mientras escribís ----
+  const SINONIMOS = {
+    gaseosa: ['coca', 'cola', 'sprite', 'fanta', 'pepsi', 'gaseosa'], gaseosas: ['coca', 'cola', 'sprite', 'fanta', 'pepsi', 'gaseosa'],
+    birra: ['cerveza'], birras: ['cerveza'], cerveza: ['cerveza', 'quilmes', 'brahma', 'stella', 'heineken'],
+    lavandina: ['lavandina', 'ayudin'], lavandinas: ['lavandina', 'ayudin'], champagne: ['champagne', 'espumante', 'chandon', 'sidra'],
+    espumante: ['champagne', 'espumante', 'chandon'], fideos: ['fideo', 'fideos', 'spaghetti', 'tirabuzon', 'mostachol'],
+    papel: ['papel', 'higienico', 'rollo'], yogurt: ['yogur'], yogur: ['yogur'], dulce: ['dulce', 'membrillo', 'batata', 'leche'],
+    queso: ['queso', 'cremoso', 'sardo', 'mozzarella'], aceite: ['aceite', 'girasol'], energizante: ['speed', 'energizante'],
+  };
+  const norm = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (typeof searchScore === 'function') {
+    const baseScore = searchScore;
+    searchScore = function (product, terms) {
+      const alt = terms.map(t => SINONIMOS[t]);
+      if (!alt.some(Boolean)) { try { return baseScore(product, terms); } catch (_) { return 0; } }
+      const text = norm([product.name, product.brand].join(' '));
+      for (let i = 0; i < terms.length; i++) {
+        const opts = alt[i];
+        if (opts ? !opts.some(o => new RegExp('\\b' + o).test(text)) : !text.includes(terms[i])) return 0;
+      }
+      return 5;
+    };
+  }
+  const input = document.querySelector('#search');
+  if (input && typeof searchWords === 'function') {
+    const box = document.createElement('div'); box.className = 'searchSuggest'; box.hidden = true;
+    input.closest('label')?.appendChild(box);
+    const show = () => {
+      const q = input.value.trim();
+      if (q.length < 2) { box.hidden = true; return; }
+      const terms = [...new Set(searchWords(q))];
+      const hits = listAll().filter(p => p.price || p.boxPrice).map(p => ({ p, s: searchScore(p, terms) })).filter(x => x.s).sort((a, b) => b.s - a.s).slice(0, 6);
+      if (!hits.length) { box.innerHTML = `<p class="noHit">No encontramos "${escH(q)}". Probá con otra palabra o <a href="https://wa.me/541164591826?text=${encodeURIComponent('Hola, ¿tienen ' + q + '?')}" target="_blank" rel="noopener">preguntanos por WhatsApp</a>.</p>`; box.hidden = false; return; }
+      box.innerHTML = hits.map(({ p }) => `<button type="button" data-product-detail="${escH(p.id)}"><img src="${escH(p.img)}" alt=""><span>${escH(p.name)}</span><b>${money(p.boxOnly ? p.boxPrice : p.price)}</b></button>`).join('');
+      box.hidden = false;
+    };
+    let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(show, 120); });
+    input.addEventListener('focus', show);
+    document.addEventListener('click', e => { if (!e.target.closest('.searchField')) box.hidden = true; else if (e.target.closest('.searchSuggest button')) box.hidden = true; });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') box.hidden = true; });
+  }
+
   const decorate = () => {
     const byId = new Map(listAll().map(p => [String(p.id), p]));
     document.querySelectorAll('article.card.mini[data-mini]').forEach(el => {
       const p = byId.get(el.dataset.mini); if (!p) return;
+      const br = el.querySelector('.miniBrand'); if (br && /^\s*otros?\s*$/i.test(br.textContent)) br.remove();
+      const pct = offPct(p), tag = el.querySelector('.miniImg em');
+      if (pct >= 1 && tag && !tag.dataset.pct) { tag.dataset.pct = '1'; tag.textContent = `-${pct}%`; tag.classList.add('pctTag'); }
       if (!el.querySelector('.miniPerKg')) {
         const pm = perMeasure(p), name = el.querySelector('.miniName');
         if (pm && name) name.insertAdjacentHTML('afterend', `<small class="miniPerKg">${pm}</small>`);
