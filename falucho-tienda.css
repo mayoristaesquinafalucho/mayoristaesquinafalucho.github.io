@@ -115,3 +115,19 @@ body.faluchoV2 .shopHeader{display:block;height:auto;position:sticky;top:0;z-ind
  .faluchoV2 #cart .buyerFormGrid{grid-template-columns:minmax(0,1fr)}
  .faluchoV2 #cart .cartRow{grid-template-columns:42px minmax(0,1fr) auto;padding-inline:14px}
 }
+
+/* Extras: precio por kilo/litro, sin stock y confianza */
+.miniPerKg{display:block;font-size:11px;color:#667085;margin:-4px 11px 6px}
+.card.sinStock .miniImg img{filter:grayscale(1);opacity:.55}
+.noStockTag{position:absolute;top:8px;left:8px;background:#475467;color:#fff;font-size:11px;padding:3px 8px;border-radius:20px;z-index:2}
+.miniImg{position:relative}
+.miniNoStock{font-size:12px;font-weight:700;color:#475467;background:#e8ecf3;border-radius:8px;padding:6px 10px;white-space:nowrap}
+.confianza{max-width:1180px;margin:40px auto;padding:0 20px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+.confianza img{width:100%;border-radius:16px;display:block;object-fit:cover;max-height:360px}
+.confianza small{color:#ed1c24;font-weight:700;letter-spacing:.08em}
+.confianza h2{color:#061d49;margin:6px 0 10px}
+.confianza ul{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px;color:#061d49}
+.confianza .btns{display:flex;gap:10px;flex-wrap:wrap}
+.confianza .btns a{background:#061d49;color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:10px}
+.confianza .btns a.alt{background:#fff;color:#061d49;border:2px solid #061d49}
+@media(max-width:760px){.confianza{grid-template-columns:1fr}}
