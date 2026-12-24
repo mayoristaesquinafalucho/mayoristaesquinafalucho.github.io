@@ -111,8 +111,11 @@
   const applyManaged = listings => {
     if (!Array.isArray(listings) || !listings.length) return;
     const entries = new Map((window.PRODUCTS || []).map(p => [String(p.id), p]));
+    // Cuando la Gestión publicó todo el catálogo, manda en ofertas y más vendidos: se ignoran las marcas de la planilla.
+    const gestionManda = listings.length >= 50;
+    if (gestionManda) for (const p of entries.values()) { p.semanal = false; p.featuredOffer = false; p.bestSeller = false; }
     // Si en la Gestión hay ofertas publicadas, las ofertas de la semana salen solo de ahí (no de la planilla).
-    if (listings.some(row => row && row.offer === true)) for (const p of entries.values()) p.semanal = false;
+    else if (listings.some(row => row && row.offer === true)) for (const p of entries.values()) p.semanal = false;
     for (const row of listings) {
       if (!row || typeof row.id !== 'string') continue;
       if (row.combo) {
