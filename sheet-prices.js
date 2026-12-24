@@ -111,6 +111,8 @@
   const applyManaged = listings => {
     if (!Array.isArray(listings) || !listings.length) return;
     const entries = new Map((window.PRODUCTS || []).map(p => [String(p.id), p]));
+    // Si en la Gestión hay ofertas publicadas, las ofertas de la semana salen solo de ahí (no de la planilla).
+    if (listings.some(row => row && row.offer === true)) for (const p of entries.values()) p.semanal = false;
     for (const row of listings) {
       if (!row || typeof row.id !== 'string') continue;
       if (row.combo) {
@@ -138,7 +140,7 @@
 
   const start = () => {
     const s = document.createElement('script'); s.src = APP;
-    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=17'; document.body.appendChild(t); };
+    s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=18'; document.body.appendChild(t); };
     document.body.appendChild(s);
   };
   let done = false;

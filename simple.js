@@ -173,7 +173,8 @@
     const grid = productGrid;
     grid.classList.remove('rows');
     document.querySelector('.miniBack')?.remove();
-    if (unfiltered() && activeView !== 'Combos') {
+    // En Ofertas se muestran todas juntas, sin filas por categoría ni "Más vendidos".
+    if (unfiltered() && activeView !== 'Combos' && activeView !== 'Ofertas') {
       const list = filteredProducts();
       const groups = new Map();
       for (const p of list) { const g = subcategoryGroup(p) || 'Otros'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
