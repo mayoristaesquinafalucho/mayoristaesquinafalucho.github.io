@@ -70,3 +70,14 @@
   .cartRow .qty{gap:6px}
   .cartRow .qty button{width:34px;height:34px}
 }
+/* Zonas de envío (dic 2026) */
+.zoneList{margin-top:4px;font-size:13px;line-height:1.45}
+.zoneList summary{cursor:pointer;color:var(--blue);font-weight:700;text-decoration:underline}
+.zoneList p{margin:6px 0 0;color:#475467}
+.zoneList b{display:inline!important;font-size:13px!important;color:var(--blue)}
+.cartShip .zoneList{margin-top:6px}
+html body.simpleMode section#informacion{display:grid!important}
+.shipStrip{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#eef3fb;color:#061d49;font-size:13px;line-height:1.35;text-align:center;text-decoration:none}
+.shipStrip b{font-weight:800}
+.shipStrip u{color:var(--blue);font-weight:700}
+@media(max-width:800px){.shipStrip{font-size:12px;padding:8px 10px}}

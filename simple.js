@@ -273,7 +273,7 @@
         const box = cartTotal && cartTotal.parentElement;
         if (box && !document.querySelector('.cartShip')) {
           const d = document.createElement('div'); d.className = 'cartShip';
-          d.innerHTML = '<b>🚚 Envío a coordinar</b>Te pasamos el costo según tu zona por WhatsApp antes de confirmar. También podés retirar en Av. Alvear 4510, Ciudadela.';
+          d.innerHTML = '<b>🚚 Pedí antes de las 11 y te llega hoy</b>Entrega de 17 a 21 hs. Envío: CABA $5.000 · GBA 1 $6.000 · GBA 2 $7.000 · Zonas lejanas $8.000.<br>Retiro sin cargo en Av. Alvear 4510, Ciudadela (lunes a viernes de 9 a 16 hs).<br>Pagás en efectivo o transferencia.' + '<details class="zoneList"><summary>¿Qué zona es mi localidad?</summary><p><b>CABA · $5.000:</b> Capital Federal.</p><p><b>GBA 1 · $6.000:</b> Vicente López, San Isidro, San Fernando, San Martín, Tres de Febrero (Ciudadela, Caseros), Hurlingham, Ituzaingó, Morón, La Matanza (zona cercana a Capital), Avellaneda, Lanús y Lomas de Zamora.</p><p><b>GBA 2 · $7.000:</b> Tigre, Malvinas Argentinas, José C. Paz, San Miguel, Moreno, Merlo, La Matanza (resto), Ezeiza, Esteban Echeverría, Almirante Brown, Quilmes, Florencio Varela y Berazategui.</p><p><b>Zonas lejanas · $8.000:</b> Escobar, Garín, Ing. Maschwitz, Del Viso, Pilar, Derqui, Villa Rosa, Campana, Zárate, Luján, Gral. Rodríguez, Marcos Paz, Cañuelas, San Vicente, Guernica, La Plata, Ensenada y Berisso.</p></details>';
           box.parentElement.insertBefore(d, box);
         }
       } catch (e) {}

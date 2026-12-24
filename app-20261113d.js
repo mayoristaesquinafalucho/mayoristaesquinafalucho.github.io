@@ -440,6 +440,7 @@ sendBarButton.onclick=()=>{
   checkoutButton.click();
 };
 try{const savedBuyer=JSON.parse(localStorage.getItem('falucho-buyer')||'{}');document.querySelector('#buyerName').value=savedBuyer.name||'';document.querySelector('#buyerPhone').value=savedBuyer.phone||'';document.querySelector('#buyerLocation').value=savedBuyer.location||'';document.querySelector('#buyerType').value=savedBuyer.type||'Hogar';document.querySelector('#deliveryType').value=savedBuyer.delivery||'A coordinar';document.querySelector('#buyerNotes').value=savedBuyer.notes||''}catch{}
+if(!document.querySelector('#deliveryType').value)document.querySelector('#deliveryType').value='A coordinar';
 renderHomeCombos();renderHomeHighlights();initHighlightRail();renderBrandShowcase();renderSubcategoryTabs();renderCatalog();renderCart();syncSendBar();openCart(false);window.addEventListener('pageshow',event=>{if(event.persisted)renderCart()});
 
 const customComboForm=document.querySelector('#customComboForm');if(customComboForm)customComboForm.onsubmit=event=>{event.preventDefault();const request=document.querySelector('#customComboRequest').value.trim(),name=document.querySelector('#customComboName').value.trim();if(!request)return;const message=`Hola, quiero cotizar un combo personalizado.\n\n${name?`Nombre: ${name}\n`:''}Productos y cantidades:\n${request}\n\n¿Me confirman el precio y la disponibilidad?`;window.location.assign('https://wa.me/541164591826?text='+encodeURIComponent(message))};
