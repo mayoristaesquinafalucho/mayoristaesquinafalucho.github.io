@@ -145,3 +145,4 @@ body.faluchoV2 .shopHeader{display:block;height:auto;position:sticky;top:0;z-ind
 .searchSuggest b{font-size:13px;white-space:nowrap}
 .searchSuggest .noHit{margin:0;padding:12px;font-size:13px;color:#475467}.searchSuggest .noHit a{color:#ed1c24;font-weight:700}
 .miniImg em.pctTag{background:#ed1c24!important;color:#fff!important}
+.catalogHeading .noMinimo{margin:6px 0 0;display:inline-block;background:#ed1c24;color:#fff;font-weight:700;font-size:15px;padding:5px 12px;border-radius:20px}
