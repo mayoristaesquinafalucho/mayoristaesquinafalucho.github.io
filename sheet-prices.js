@@ -15,7 +15,7 @@
 // Para cambiar un precio: editá la planilla. No hace falta tocar este archivo.
 (() => {
   const SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vToC-r3Lqc13RFxeMYNEcmiExgNXzlzSp0PfbhgnjFuKScG7sxdV-r0fEjRV4l04Yhpy_uzD4bjV3K8/pub?gid=120510501&single=true&output=csv';
-  const APP = 'app-20261113d.js?v=15';
+  const APP = 'app-20261113d.js?v=16';
   // Pestaña "Combos" de la misma planilla (si no existe o falla, quedan los combos de siempre).
   const COMBOS_GID = '588497962';
   const COMBOS_CSV = COMBOS_GID ? SHEET_CSV.replace('gid=120510501', 'gid=' + COMBOS_GID) : '';
@@ -109,6 +109,15 @@
     window.__sheetCombos = true;
   };
 
+  // Las fichas de portada entran antes de aplicar los precios y las bajas de Gestión.
+  const addFeaturedProducts = () => {
+    const products = window.PRODUCTS || (window.PRODUCTS = []);
+    if(!products.some(p=>p.slug==='fideos-mostachol-sol-pampeano-x500gr'))products.push({id:'destacado-mostachol',slug:'fideos-mostachol-sol-pampeano-x500gr',name:'Fideos Mostachol "Sol Pampeano" x500gr',price:960,regularPrice:null,cat:'Alimentos',categories:['Alimentos > Otros'],brand:'Sol Pampeano',sku:'OTR',description:'',img:'https://acdn-us.mitiendanube.com/stores/007/258/334/products/untitled-design-1-5afbb127e5e8a0f8b617814423290684-640-0.webp',featuredOffer:false,boxPrice:12750,boxQuantity:15,boxUnitPrice:850,boxLabel:'PACK X15',twoForEnabled:true});
+    const aceitePaisanoDestacado=products.find(p=>String(p.id)==='destacado-aceite-paisano');
+    if(aceitePaisanoDestacado)aceitePaisanoDestacado.slug='aceite-girasol-el-paisano-x900cc';
+    else if(!products.some(p=>p.slug==='aceite-girasol-el-paisano-x900cc'))products.push({id:'destacado-aceite-paisano',slug:'aceite-girasol-el-paisano-x900cc',name:'Aceite de girasol El Paisano x900 cc',price:2250,regularPrice:null,cat:'Alimentos',categories:['Alimentos > Otros'],brand:'El Paisano',sku:'OTR',description:'',img:'assets/aceite-girasol-el-paisano-900cc.png?v=2',featuredOffer:false,twoForEnabled:true});
+  };
+
   // Only listings explicitly released in Gestión override the live sheet.
   const applyManaged = listings => {
     if (!Array.isArray(listings) || !listings.length) return;
@@ -153,6 +162,7 @@
   const go = () => {
     if (done) return;
     done = true;
+    addFeaturedProducts();
     applyManaged(managed);
     start();
   };
