@@ -1,25 +1,10 @@
-const sourceProducts=[...(window.PRODUCTS||[])];
-const combo2Final={id:1002,slug:'combo-2-almacen-limpieza',name:'Combo 2 · Almacén y limpieza',price:87440,regularPrice:null,cat:'Combos',categories:['Combos'],brand:'Falucho',sku:'COMBO2',description:'',img:'assets/combo-2-almacen-limpieza.png?v=1',packLabel:'COMBO',comboItems:['15 fideos tirabuzón Sol Pampeano x500 g','10 azúcares Gury x1 kg','6 aceites de girasol El Paisano x900 ml','12 purés de tomate La Huerta x520 g','1 papel higiénico Elegante Extra Pack Familiar x24 rollos','12 leches enteras Silvia x1 L','8 paquetes de rollo de cocina Elegante x3 rollos']};
-const combo2Index=sourceProducts.findIndex(product=>String(product.id)==='1002');
-const combo2Current=combo2Index>=0?sourceProducts.splice(combo2Index,1)[0]:{};
-sourceProducts.splice(1,0,{...combo2Current,...combo2Final});
-const combo3Final={id:1003,slug:'combo-3-almacen-completo',name:'Combo 3 · Almacén completo',price:99640,regularPrice:null,cat:'Combos',categories:['Combos'],brand:'Falucho',sku:'COMBO3',description:'',img:'assets/combo-3-almacen-completo.svg?v=1',packLabel:'COMBO',comboItems:['15 fideos tirabuzón Sol Pampeano x500 g','12 purés de tomate La Huerta x520 g','10 azúcares Gury x1 kg','10 arroces Molinos Ala x500 g','10 yerbas Flor de Oro x500 g','6 leches enteras Silvia x1 L','1 papel higiénico Elegante Extra Pack Familiar x24 rollos','8 paquetes de rollo de cocina Elegante x3 rollos','6 aceites de girasol El Paisano x900 ml']};
-const combo3Index=sourceProducts.findIndex(product=>String(product.id)==='1003');
-const combo3Current=combo3Index>=0?sourceProducts.splice(combo3Index,1)[0]:{};
-sourceProducts.splice(2,0,{...combo3Current,...combo3Final});
-const combo5Final={id:1005,slug:'combo-5-almacen-bebidas',name:'Combo 5 · Almacén y bebidas',price:99530,regularPrice:null,cat:'Combos',categories:['Combos'],brand:'Falucho',sku:'COMBO5',description:'',img:'assets/combo-5-almacen-bebidas.svg?v=1',packLabel:'COMBO',comboItems:['15 fideos tirabuzón Sol Pampeano x500 g','12 purés de tomate La Huerta x520 g','10 azúcares Gury x1 kg','10 arroces Molinos Ala x500 g','10 yerbas Flor de Oro x500 g','6 leches enteras Silvia x1 L','6 aguas Baggio Fresh x1,5 L','6 aguas saborizadas Baggio Fresh x1,5 L','6 aceites de girasol El Paisano x900 ml','8 alfajores Fantoche Triple Negro']};
-const combo5Index=sourceProducts.findIndex(product=>String(product.id)==='1005');
-const combo5Current=combo5Index>=0?sourceProducts.splice(combo5Index,1)[0]:{};
-const combo6Index=sourceProducts.findIndex(product=>String(product.id)==='1006');
-sourceProducts.splice(combo6Index>=0?combo6Index:4,0,{...combo5Current,...combo5Final});
-sourceProducts.forEach(product=>{if(String(product.id)==='1007')product.price=99830;if(String(product.id)==='9009')product.price=32420});
-
+const sourceProducts=window.PRODUCTS||[];
 const products=sourceProducts.filter(p=>!p.offerOnly||!p.offerUntil||Date.now()<=new Date(p.offerUntil).getTime()).map(p=>p.offerUntil&&Date.now()>new Date(p.offerUntil).getTime()?{...p,price:p.regularPrice??p.price,regularPrice:null,featuredOffer:false}:p);
 const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n),moneyUnit=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
 function initMetaPixel(){const pixelId=String(window.FALUCHO_META_PIXEL_ID||'').trim();if(!pixelId||window.fbq)return;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=true;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=true;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',pixelId);fbq('track','PageView')}
 const trackMeta=(eventName,parameters={})=>{if(typeof window.fbq==='function')window.fbq('track',eventName,parameters)};
 initMetaPixel();
-let basket=JSON.parse(localStorage.getItem('falucho-cart')||'{}'),activeView='Todos',activeSubcategory='all',activeDetail='all',activeBrand='all',buyerMode='',purchaseMode='all',query='',sortMode='featured',visibleLimit=30;
+let basket=window.faluchoCartIds(JSON.parse(localStorage.getItem('falucho-cart')||'{}')),activeView='Todos',activeSubcategory='all',activeDetail='all',activeBrand='all',buyerMode='',purchaseMode='all',query='',sortMode='featured',visibleLimit=30;
 if(!localStorage.getItem('falucho-combo-id-fix')){['389','390','391','392','393'].forEach(id=>delete basket[id]);localStorage.setItem('falucho-cart',JSON.stringify(basket));localStorage.setItem('falucho-combo-id-fix','1')}
 
 const viewMenus={Ofertas:['Alimentos','Bebidas','Limpieza'],Alimentos:['Pastas, arroz, harinas y legumbres','Desayuno y dulces','Lácteos y quesos','Galletitas y snacks','Golosinas y alfajores','Panificados y tapas','Salsas, aderezos y conservas','Aceites, condimentos y otros'],Bebidas:['Gaseosas','Aguas y aguas saborizadas','Jugos','Energizantes','Vinos','Espumantes','Cervezas','Aperitivos','Vodka, gin y tequila','Whisky y licores'],Limpieza:['Lavadero','Cocina','Baño y desinfección','Papel e higiene','Otros de limpieza'],Combos:['Combos de almacén','Desayuno y merienda','Bebidas','Limpieza','Familiares'],Todos:['Alimentos','Bebidas','Limpieza','Combos']};
@@ -231,7 +216,7 @@ function orderEntries(items) {
 }
 
 function lastOrder() {
-  try { return JSON.parse(localStorage.getItem(lastOrderKey)) || {}; }
+  try { return window.faluchoCartIds(JSON.parse(localStorage.getItem(lastOrderKey)) || {}); }
   catch { return {}; }
 }
 
