@@ -59,20 +59,20 @@
   .chooserHeader .logo{height:48px;max-width:48%;object-fit:contain;margin:0}
   .chooserHeader .chooserQuote{width:auto;margin:0;padding:8px 13px;border:1px solid #91a2bc;border-radius:9px;font-size:14px;font-weight:700}
   .chooserOffers{border-radius:20px;overflow:hidden;background:#fff;color:#081c40}
-  .chooserOfferHead{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:25px 28px;background:#b71926}
-  .chooserOfferHead h1{font-size:clamp(30px,4.4vw,52px);line-height:1.05;letter-spacing:-.03em}
+  .chooserOfferHead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 21px;background:#b71926}
+  .chooserOfferHead h1{font-size:clamp(27px,3.5vw,40px);line-height:1.05;letter-spacing:-.03em}
   .chooserOfferHead p{margin:0;color:#fff;font-size:15px}
   .chooserOfferAll{padding:10px 14px;background:#fff;color:#a81421;border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
-  .chooserOffersGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px}
+  .chooserOffersGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px}
   .chooserOffersGrid[hidden]{display:none}
-  .chooserDeal{display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;border:1px solid #dde3ee;border-radius:11px;padding:12px 14px;background:#fff;color:#081c40;font:inherit;text-align:left;cursor:pointer}
+  .chooserDeal{display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;border:1px solid #dde3ee;border-radius:11px;padding:7px 8px;background:#fff;color:#081c40;font:inherit;text-align:left;cursor:pointer}
   .chooserDeal:hover{border-color:#b71926}
-  .chooserDealPhoto{width:100%;height:112px;display:block;object-fit:contain;box-sizing:border-box;padding:7px;background:#f5f7fa;border-radius:8px}
+  .chooserDealPhoto{width:100%;height:94px;display:block;object-fit:cover;object-position:center;box-sizing:border-box;background:#f5f7fa;border-radius:8px}
   .chooserDealName{margin-top:5px;line-height:1.2;overflow-wrap:anywhere;flex:1}
   .chooserDealPrice{font-size:22px;font-weight:800;color:#b71926;line-height:1.15}
   .chooserDealUnit,.chooserDealBox{font-size:12px;font-weight:700;color:#596477}
   .chooserDealPrice,.chooserDealUnit{display:inline-block}
-  .chooserPaths{margin-top:23px}
+  .chooserPaths{margin-top:15px}
   .chooserPaths h2{margin:0 0 11px;color:#fff;font:700 clamp(26px,3.4vw,38px)/1.1 'Playfair Display',Georgia,serif}
   .chooserOpts{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .chooserOpt{display:block;padding:11px 13px;border:1px solid #96aac98c;border-radius:10px;background:#102c55;box-shadow:none}
@@ -87,16 +87,16 @@
     .chooserHeader .logo{height:38px}
     .chooserHeader .chooserQuote{font-size:12px;padding:7px 8px}
     .chooserOffers{border-radius:14px}
-    .chooserOfferHead{flex-wrap:wrap;gap:10px;padding:15px 12px 13px}
+    .chooserOfferHead{flex-wrap:wrap;gap:7px;padding:10px 10px 9px}
     .chooserOfferHead p{font-size:13px}
     .chooserOfferAll{font-size:12px;padding:6px 8px}
     .chooserOffersGrid{gap:6px;padding:7px}
     .chooserDeal{gap:3px;padding:5px 5px 7px;border-radius:7px}
-    .chooserDealPhoto{height:73px;padding:3px}
+    .chooserDealPhoto{height:66px}
     .chooserDealName{font-size:12px}
     .chooserDealPrice{font-size:15px}
     .chooserDealUnit,.chooserDealBox{font-size:11px;line-height:1.24}
-    .chooserPaths{margin-top:17px}
+    .chooserPaths{margin-top:13px}
     .chooserOpts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
     .chooserOpt{padding:7px 9px}
     .chooserOpt b{font-size:14px}
@@ -166,7 +166,7 @@
   document.body.classList.add('chooserOpen');
 
   const offersGrid = box.querySelector('.chooserOffersGrid');
-  const featuredIds = ['349', '346', '377'];
+  const defaultFeaturedIds = ['315', '164', '5121'];
   const offerMoney = new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS', maximumFractionDigits:0 });
   const offerText = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -175,10 +175,13 @@
     return node;
   };
   const showOffers = () => {
-    const offers = (window.PRODUCTS || []).filter(item => item.featuredOffer === true
-      && !item.outOfStock && (Number(item.price) > 0 || Number(item.boxPrice) > 0)
+    const available = (window.PRODUCTS || []).filter(item =>
+      !item.outOfStock && (Number(item.price) > 0 || Number(item.boxPrice) > 0)
       && (!item.offerUntil || Date.now() <= new Date(item.offerUntil).getTime()));
-    const chosen = featuredIds.map(id => offers.find(item => String(item.id) === id)).filter(Boolean);
+    const offers = available.filter(item => item.featuredOffer === true);
+    const ids = Array.isArray(window.faluchoFeaturedIds) ? window.faluchoFeaturedIds : defaultFeaturedIds;
+    const selected = new Set(ids.slice(0, 3));
+    const chosen = [...selected].map(id => available.find(item => String(item.id) === id)).filter(Boolean);
     for (const item of offers) {
       if (chosen.length === 3) break;
       if (!chosen.includes(item)) chosen.push(item);
