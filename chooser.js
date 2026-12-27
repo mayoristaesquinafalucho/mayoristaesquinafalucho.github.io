@@ -67,11 +67,12 @@
   .chooserOffersGrid[hidden]{display:none}
   .chooserDeal{display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;border:1px solid #dde3ee;border-radius:11px;padding:7px 8px;background:#fff;color:#081c40;font:inherit;text-align:left;cursor:pointer}
   .chooserDeal:hover{border-color:#b71926}
-  .chooserDealPhoto{width:100%;height:94px;display:block;object-fit:cover;object-position:center;box-sizing:border-box;background:#f5f7fa;border-radius:8px}
+  .chooserDealPhoto{width:100%;height:94px;display:block;object-fit:contain;object-position:center;box-sizing:border-box;background:#fff;border-radius:8px}
   .chooserDealName{margin-top:5px;line-height:1.2;overflow-wrap:anywhere;flex:1}
   .chooserDealPrice{font-size:22px;font-weight:800;color:#b71926;line-height:1.15}
   .chooserDealUnit,.chooserDealBox{font-size:12px;font-weight:700;color:#596477}
   .chooserDealPrice,.chooserDealUnit{display:inline-block}
+  .chooserDealTier{align-self:flex-start;padding:2px 5px;border-radius:4px;background:#fff0f1;color:#971524;font-size:.76rem;font-weight:800;line-height:1.25}
   .chooserPaths{margin-top:15px}
   .chooserPaths h2{margin:0 0 11px;color:#fff;font:700 clamp(26px,3.4vw,38px)/1.1 'Playfair Display',Georgia,serif}
   .chooserOpts{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -198,14 +199,23 @@
       photo.alt = '';
       photo.src = item.img || 'assets/banner-combos.png';
       card.append(photo, offerText('strong', 'chooserDealName', item.name));
-      const boxOnly = item.boxOnly || !item.price;
+      const packPrice = Number(item.boxPrice);
+      const packSize = Number(item.boxQuantity);
+      const unitPrice = Number(item.price);
+      const hasPack = packPrice > 0;
+      const format = hasPack ? (packSize > 0 ? 'Pack x' + packSize : 'por pack')
+        : item.cat === 'Combos' ? 'por combo' : 'por unidad';
       const price = document.createElement('div');
-      price.append(offerText('strong', 'chooserDealPrice', offerMoney.format(boxOnly ? item.boxPrice : item.price)),
-        ' ', offerText('span', 'chooserDealUnit', boxOnly ? 'por caja' : item.cat === 'Combos' ? 'por combo' : 'por unidad'));
+      price.append(offerText('strong', 'chooserDealPrice', offerMoney.format(hasPack ? packPrice : unitPrice)),
+        ' ', offerText('span', 'chooserDealUnit', format));
       card.append(price);
-      if (Number(item.boxPrice) > 0 && Number(item.boxQuantity) > 0) {
-        const label = 'Caja x' + item.boxQuantity + (boxOnly ? '' : ' · ' + offerMoney.format(item.boxPrice));
-        card.append(offerText('span', 'chooserDealBox', label));
+      if (hasPack && !item.boxOnly && unitPrice > 0) {
+        card.append(offerText('span', 'chooserDealBox', offerMoney.format(unitPrice) + ' por unidad'));
+      }
+      const tierQty = Number(item.tierQty), tierPackPrice = Number(item.tierBox);
+      if (hasPack && Number.isInteger(tierQty) && tierQty >= 2 && tierPackPrice > 0 && tierPackPrice < packPrice) {
+        card.append(offerText('span', 'chooserDealTier',
+          'Desde ' + tierQty + ' packs: ' + offerMoney.format(tierPackPrice) + ' c/pack'));
       }
       return card;
     });
