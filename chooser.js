@@ -1,10 +1,10 @@
-// Pantalla inicial "¿Qué buscás?". Al elegir, abre esa categoría del catálogo.
+// Entrada con ofertas vigentes y accesos a cada categoría.
 // Link directo sin la pregunta: ?ver=ofertas | ?ver=combos | ?ver=bebidas | ?ver=alimentos | ?ver=todo
 // Cotización directa: ?ver=cotizacion
 (() => {
   const WA = '541164591826';
   const OPTIONS = [
-    { view: 'Ofertas', label: '🔥 Ofertas de la semana', hint: 'Los mejores precios, nuevos cada lunes', fiesta: true, badge: 'Cada lunes' },
+    { view: 'Ofertas', label: '🔥 Ofertas de la semana', hint: 'Precios especiales', fiesta: true, badge: 'Cada lunes' },
     { view: 'Combos', label: 'Combos', hint: 'Packs armados con mejor precio', img: 'assets/combo-2-almacen-limpieza.png' },
     { view: 'Bebidas', label: 'Bebidas', hint: 'Vinos, aperitivos, gaseosas y más', img: 'assets/bebidas-chandon-extra-brut.svg' },
     { view: 'Alimentos', label: 'Alimentos', hint: 'Almacén, lácteos y más', img: 'assets/aceite-girasol-el-paisano-900cc.png' },
@@ -23,14 +23,9 @@
   .chooserOpt:hover,.chooserOpt:focus-visible{background:#c8141b;transform:translateY(-1px);outline:none}
   .chooserOpt b{display:block;font-size:24px;color:#fff}
   .chooserOpt span{display:block;font-size:14px;color:#ffffffe0}
-  .chooserOpt i{margin-left:auto;font-style:normal;font-size:26px;color:#fff}
   .chooserCanal{display:block;margin:10px auto 0;color:#cfe0ff;font-size:14px;font-weight:600;text-decoration:underline;text-align:center}
   .chooserAll{margin-top:18px;background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:8px}
   body.chooserOpen{overflow:hidden}
-  .chooserOpt.fiesta{background:#fff;color:var(--red,#ed1c24);border-color:#fff}
-  .chooserOpt.fiesta b,.chooserOpt.fiesta i{color:var(--red,#ed1c24)}.chooserOpt.fiesta span{color:#7a1015}
-  .chooserOpt.fiesta:hover{background:#fff3f3}
-  .chooserOpt.fiesta em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--red,#ed1c24);color:#fff;border-radius:999px;padding:3px 8px;margin-left:8px;vertical-align:middle}
   .chooserQuote{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:16px 20px;background:transparent;border:2px dashed #ffffffb3;border-radius:16px;color:#fff;font:inherit;text-align:left;cursor:pointer}
   .chooserQuote:hover{background:#ffffff14}
   .chooserQuote b{display:block;font-size:18px}.chooserQuote span{display:block;font-size:13px;color:#ffffffcc}
@@ -56,7 +51,58 @@
   .filterToggle[aria-expanded=true] em{transform:rotate(180deg)}
   .filterFlow.collapsed{display:none}
   .subCategoryTabs>span{font-size:0}.subCategoryTabs>span::after{content:'Tipo';font-size:14px}
-  .subCategoryTabs button.active{background:var(--blue,#061d49)!important;color:#fff!important;border-color:var(--blue,#061d49)!important}`;
+  .subCategoryTabs button.active{background:var(--blue,#061d49)!important;color:#fff!important;border-color:var(--blue,#061d49)!important}
+  .chooser{align-items:flex-start;padding:24px 24px max(28px,env(safe-area-inset-bottom))}
+  .chooserBox{max-width:1100px;text-align:left}
+  .chooserBox.quoting{max-width:520px;margin:auto}
+  .chooserHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+  .chooserHeader .logo{height:48px;max-width:48%;object-fit:contain;margin:0}
+  .chooserHeader .chooserQuote{width:auto;margin:0;padding:8px 13px;border:1px solid #91a2bc;border-radius:9px;font-size:14px;font-weight:700}
+  .chooserOffers{border-radius:20px;overflow:hidden;background:#fff;color:#081c40}
+  .chooserOfferHead{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:25px 28px;background:#b71926}
+  .chooserOfferHead h1{font-size:clamp(30px,4.4vw,52px);line-height:1.05;letter-spacing:-.03em}
+  .chooserOfferHead p{margin:0;color:#fff;font-size:15px}
+  .chooserOfferAll{padding:10px 14px;background:#fff;color:#a81421;border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .chooserOffersGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px}
+  .chooserOffersGrid[hidden]{display:none}
+  .chooserDeal{display:flex;flex-direction:column;gap:4px;min-width:0;width:100%;border:1px solid #dde3ee;border-radius:11px;padding:12px 14px;background:#fff;color:#081c40;font:inherit;text-align:left;cursor:pointer}
+  .chooserDeal:hover{border-color:#b71926}
+  .chooserDealPhoto{width:100%;height:112px;display:block;object-fit:contain;box-sizing:border-box;padding:7px;background:#f5f7fa;border-radius:8px}
+  .chooserDealName{margin-top:5px;line-height:1.2;overflow-wrap:anywhere;flex:1}
+  .chooserDealPrice{font-size:22px;font-weight:800;color:#b71926;line-height:1.15}
+  .chooserDealUnit,.chooserDealBox{font-size:12px;font-weight:700;color:#596477}
+  .chooserDealPrice,.chooserDealUnit{display:inline-block}
+  .chooserPaths{margin-top:23px}
+  .chooserPaths h2{margin:0 0 11px;color:#fff;font:700 clamp(26px,3.4vw,38px)/1.1 'Playfair Display',Georgia,serif}
+  .chooserOpts{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .chooserOpt{display:block;padding:11px 13px;border:1px solid #96aac98c;border-radius:10px;background:#102c55;box-shadow:none}
+  .chooserOpt:hover,.chooserOpt:focus-visible{background:#24416b;transform:none}
+  .chooserOpt b{font-size:17px}
+  .chooserOpt span{font-size:12px;line-height:1.25}
+  .chooserCanal{text-align:left;margin-left:8px}
+  .chooser button:focus-visible,.chooser a:focus-visible{outline:3px solid #ffc852;outline-offset:2px}
+  @media(max-width:600px){
+    .chooser{padding:14px 13px max(24px,env(safe-area-inset-bottom))}
+    .chooserHeader{margin-bottom:13px}
+    .chooserHeader .logo{height:38px}
+    .chooserHeader .chooserQuote{font-size:12px;padding:7px 8px}
+    .chooserOffers{border-radius:14px}
+    .chooserOfferHead{flex-wrap:wrap;gap:10px;padding:15px 12px 13px}
+    .chooserOfferHead p{font-size:13px}
+    .chooserOfferAll{font-size:12px;padding:6px 8px}
+    .chooserOffersGrid{gap:6px;padding:7px}
+    .chooserDeal{gap:3px;padding:5px 5px 7px;border-radius:7px}
+    .chooserDealPhoto{height:73px;padding:3px}
+    .chooserDealName{font-size:12px}
+    .chooserDealPrice{font-size:15px}
+    .chooserDealUnit,.chooserDealBox{font-size:11px;line-height:1.24}
+    .chooserPaths{margin-top:17px}
+    .chooserOpts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .chooserOpt{padding:7px 9px}
+    .chooserOpt b{font-size:14px}
+    .chooserOpt span{font-size:11px}
+    .chooserAll{margin-top:10px}
+  }`;
   const style = document.createElement('style'); style.textContent = css; document.head.appendChild(style);
 
   const logo = document.querySelector('header .brand img');
@@ -64,14 +110,23 @@
   box.className = 'chooser'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'chooserTitle');
   const chips = (name, items) => `<div class="quoteChips" data-group="${name}">${items.map(t => `<button type="button" class="quoteChip" aria-pressed="false">${t}</button>`).join('')}</div>`;
   box.innerHTML = `<div class="chooserBox">
-    ${logo ? `<img class="logo" src="${logo.src}" alt="Esquina Falucho">` : ''}
     <div class="chooserMain">
-      <h1 id="chooserTitle">¿Qué buscás?</h1>
-      <p class="sub">Precios mayoristas, sin mínimo de compra.</p>
-      <div class="chooserOpts">${OPTIONS.map(o => `<button class="chooserOpt${o.fiesta ? ' fiesta' : ''}" type="button" data-choose="${o.view}"><div><b>${o.label}${o.badge ? `<em>${o.badge}</em>` : ''}</b><span>${o.hint}</span></div><i aria-hidden="true">→</i></button>`).join('')}</div>
-      <button class="chooserQuote" type="button" data-quote="start"><div><b>📋 Pedir cotización mayorista</b><span>Para tu fiesta, evento, kiosco o comercio</span></div></button>
+      <div class="chooserHeader">
+        ${logo ? `<img class="logo" src="${logo.src}" alt="Esquina Falucho">` : ''}
+        <button class="chooserQuote" type="button" data-quote="start">Pedí tu cotización</button>
+      </div>
+      <section class="chooserOffers" aria-labelledby="chooserTitle">
+        <div class="chooserOfferHead"><div><h1 id="chooserTitle">Ofertas de la semana</h1><p>Comprá por unidad o por caja, sin mínimo.</p></div>
+          <button class="chooserOfferAll" type="button" data-choose="Ofertas">Ver todas las ofertas</button>
+        </div>
+        <div class="chooserOffersGrid" hidden></div>
+      </section>
+      <section class="chooserPaths" aria-labelledby="chooserPathsTitle">
+        <h2 id="chooserPathsTitle">¿Qué buscás?</h2>
+        <div class="chooserOpts">${OPTIONS.filter(o => o.view !== 'Ofertas').map(o => `<button class="chooserOpt" type="button" data-choose="${o.view}"><b>${o.label}</b><span>${o.hint}</span></button>`).join('')}</div>
+      </section>
       <button class="chooserAll" type="button" data-choose="todo">Ver todo el catálogo</button>
-      <a class="chooserCanal" href="https://whatsapp.com/channel/0029VbBM2ozAjPXVIJ4BSW3a" target="_blank" rel="noopener">📣 Seguí nuestro canal de ofertas en WhatsApp</a>
+      <a class="chooserCanal" href="https://whatsapp.com/channel/0029VbBM2ozAjPXVIJ4BSW3a" target="_blank" rel="noopener">Seguí nuestro canal de ofertas en WhatsApp</a>
     </div>
     <div class="quoteStep" data-step="1">
       <h2>¿Para qué es la cotización?</h2>
@@ -110,6 +165,54 @@
   document.body.prepend(box);
   document.body.classList.add('chooserOpen');
 
+  const offersGrid = box.querySelector('.chooserOffersGrid');
+  const featuredIds = ['349', '346', '377'];
+  const offerMoney = new Intl.NumberFormat('es-AR', { style:'currency', currency:'ARS', maximumFractionDigits:0 });
+  const offerText = (tag, className, text) => {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  };
+  const showOffers = () => {
+    const offers = (window.PRODUCTS || []).filter(item => item.featuredOffer === true
+      && !item.outOfStock && (Number(item.price) > 0 || Number(item.boxPrice) > 0)
+      && (!item.offerUntil || Date.now() <= new Date(item.offerUntil).getTime()));
+    const chosen = featuredIds.map(id => offers.find(item => String(item.id) === id)).filter(Boolean);
+    for (const item of offers) {
+      if (chosen.length === 3) break;
+      if (!chosen.includes(item)) chosen.push(item);
+    }
+    const cards = chosen.map(item => {
+      const card = document.createElement('button');
+      card.className = 'chooserDeal';
+      card.type = 'button';
+      card.dataset.choose = 'Ofertas';
+      card.dataset.entryProduct = String(item.id);
+      card.setAttribute('aria-haspopup', 'dialog');
+      const photo = document.createElement('img');
+      photo.className = 'chooserDealPhoto';
+      photo.alt = '';
+      photo.src = item.img || 'assets/banner-combos.png';
+      card.append(photo, offerText('strong', 'chooserDealName', item.name));
+      const boxOnly = item.boxOnly || !item.price;
+      const price = document.createElement('div');
+      price.append(offerText('strong', 'chooserDealPrice', offerMoney.format(boxOnly ? item.boxPrice : item.price)),
+        ' ', offerText('span', 'chooserDealUnit', boxOnly ? 'por caja' : item.cat === 'Combos' ? 'por combo' : 'por unidad'));
+      card.append(price);
+      if (Number(item.boxPrice) > 0 && Number(item.boxQuantity) > 0) {
+        const label = 'Caja x' + item.boxQuantity + (boxOnly ? '' : ' · ' + offerMoney.format(item.boxPrice));
+        card.append(offerText('span', 'chooserDealBox', label));
+      }
+      return card;
+    });
+    offersGrid.replaceChildren(...cards);
+    offersGrid.hidden = !cards.length;
+  };
+  window.addEventListener('falucho:catalog-ready', showOffers);
+  if (Array.isArray(window.PRODUCTS)) showOffers();
+
+
 
   // Filtros de marca y tipo plegados en un botón, para que se vean los productos de una.
   const flow = document.querySelector('.filterFlow');
@@ -133,7 +236,7 @@
     if (typeof window.fbq === 'function') window.fbq('trackCustom', 'EligioCategoria', { categoria: view });
   };
 
-  // El catálogo arranca después de leer la planilla: esperamos a que existan las pestañas.
+  // Esperamos a que el catálogo esté listo antes de cambiar de sección.
   const whenReady = fn => {
     if (document.querySelector('.catalogTabs [data-view]') && document.querySelector('#catalogo article, #catalogo [data-product], #catalogo .productCard')) return fn();
     let tries = 0; const t = setInterval(() => { tries++; if (document.querySelector('#catalogo article, #catalogo [data-product], #catalogo .productCard') || tries > 40) { clearInterval(t); fn(); } }, 200);
@@ -184,7 +287,10 @@
     const v = b.dataset.choose;
     document.body.dataset.chose = '1'; document.body.classList.add('simpleMode');
     close();
-    whenReady(() => openView(v === 'todo' ? 'Todos' : v));
+    whenReady(() => {
+      openView(v === 'todo' ? 'Todos' : v);
+      if (b.dataset.entryProduct) window.openProductDetail?.(b.dataset.entryProduct);
+    });
   });
 
   document.querySelector('[data-chooser-open]')?.addEventListener('click', e => {

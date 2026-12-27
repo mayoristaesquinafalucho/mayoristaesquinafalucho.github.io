@@ -75,6 +75,7 @@
     const [base,data]=await Promise.all([get('catalogo-base.json?v=1'),get(endpoint)]);
     if(!Array.isArray(base.products)||!Array.isArray(data.listings))throw Error('Catálogo incompleto');
     window.PRODUCTS=applyManaged(base,data.listings);
+    window.dispatchEvent(new Event('falucho:catalog-ready'));
     window.faluchoCartIds=items=>migrateCart(items,base.aliases);
     start();
   }
