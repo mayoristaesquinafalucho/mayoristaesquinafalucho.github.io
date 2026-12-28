@@ -313,6 +313,7 @@ function renderOrderEstimate(subtotal){
   document.querySelector('#cartSubtotal').textContent=moneyUnit(subtotal);
   document.querySelector('#cartShipCost').textContent=fee===null?'A confirmar':fee===0?'Sin cargo':money(fee);
   document.querySelector('#shipLabel').textContent=deliverySelector.selectedOptions[0]?.textContent||'A coordinar';
+  const shipPrices=document.querySelector('#shipPrices');if(shipPrices)shipPrices.hidden=choice!=='A coordinar';
   cartTotal.textContent=fee===null ? moneyUnit(subtotal)+(subtotal?' + envío':'') : moneyUnit(subtotal+(subtotal?fee:0));
 }
 
@@ -533,7 +534,7 @@ const offerSignup=document.querySelector('#offerSignup');if(offerSignup)offerSig
 // Si faltan nombre o WhatsApp, lleva a esos campos; si están, envía el pedido.
 const sendBar=document.createElement('div');
 sendBar.className='cartSendBar';
-sendBar.innerHTML='<div><small>Total estimado</small><strong></strong></div><button type="button" class="btn primary">Enviar pedido</button>';
+sendBar.innerHTML='<div><small>Total estimado</small><strong></strong></div><button type="button" class="btn primary">Enviar pedido</button><p class="sendBarNote">No pagás nada ahora. Coordinamos todo por WhatsApp.</p>';
 cartPanel.appendChild(sendBar);
 const sendBarButton=sendBar.querySelector('button');
 const syncSendBar=()=>{sendBar.querySelector('strong').textContent=document.querySelector('#cartTotal').textContent;sendBarButton.disabled=checkoutButton.disabled;sendBarButton.textContent=submittingOrder?checkoutButton.textContent:'Enviar pedido';sendBar.hidden=!orderEntries(basket).length};
