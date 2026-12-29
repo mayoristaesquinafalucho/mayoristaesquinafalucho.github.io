@@ -85,3 +85,7 @@ html body.simpleMode section#informacion{display:grid!important}
 .shipStrip b{font-weight:800}
 .shipStrip u{color:var(--blue);font-weight:700}
 @media(max-width:800px){.shipStrip{font-size:12px;padding:8px 10px}}
+
+#shippingOptions .shipZones{margin:10px 0;font-size:13px;line-height:1.4;color:#344054}
+#shippingOptions .shipZones summary{cursor:pointer;font-weight:700;color:var(--blue)}
+#shippingOptions .shipZones p{margin:6px 0}
