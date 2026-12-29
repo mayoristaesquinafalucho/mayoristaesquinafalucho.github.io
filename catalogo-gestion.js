@@ -47,7 +47,7 @@
   };
 
     const start = () => {
-    const s = document.createElement('script'); s.src = 'app-20261113d.js?v=20';
+    const s = document.createElement('script'); s.src = 'app-20261113d.js?v=21';
     s.onload = () => { const t = document.createElement('script'); t.src = 'simple.js?v=20'; t.onload = () => { const x = document.createElement('script'); x.src = 'tienda-extras.js?v=4'; document.body.appendChild(x); }; document.body.appendChild(t); };
     document.body.appendChild(s);
   };
